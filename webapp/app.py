@@ -56,17 +56,6 @@ async () => {
 }
 """
 
-FULLSCREEN_JS = """
-() => {
-  const root = document.documentElement;
-  if (!document.fullscreenElement) {
-    (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
-  } else {
-    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-  }
-}
-"""
-
 # Aurora gradient stops for each meter family
 PALETTES = {
     "cyan": ("#4de8ff", "#5dffb0"),
@@ -98,19 +87,6 @@ def model_status():
         f"<span>Stage 2 · {info2}</span>"
         f"</div>"
     )
-
-
-def _arc_path(cx, cy, r, start_deg, sweep_deg):
-    """SVG arc path for a circular progress stroke."""
-    start = math.radians(start_deg)
-    end = math.radians(start_deg + sweep_deg)
-    x1 = cx + r * math.cos(start)
-    y1 = cy + r * math.sin(start)
-    x2 = cx + r * math.cos(end)
-    y2 = cy + r * math.sin(end)
-    large = 1 if abs(sweep_deg) > 180 else 0
-    sweep = 1 if sweep_deg >= 0 else 0
-    return f"M {x1:.3f} {y1:.3f} A {r} {r} 0 {large} {sweep} {x2:.3f} {y2:.3f}"
 
 
 def _ticks(cx, cy, r_inner, r_outer, count=48):
@@ -363,8 +339,6 @@ def quality_score(warnings: list[str]) -> tuple[float, str]:
 
 
 def format_result(lines: list[str]) -> str:
-    body = "\n".join(lines)
-    # Light markdown → HTML for the result card
     html_lines = []
     for line in lines:
         if line.startswith("## "):
@@ -536,17 +510,10 @@ theme = gr.themes.Base(
 
 with gr.Blocks(
     title="Oculus · DR Screening",
-    theme=theme,
-    css=UI_CSS,
     fill_height=False,
 ) as demo:
-    with gr.Row(equal_height=True):
-        with gr.Column(scale=5):
-            gr.Markdown("# Oculus")
-            gr.HTML(f"<p class='disclaimer'>{DISCLAIMER}</p>")
-        with gr.Column(scale=1, min_width=140):
-            fullscreen = gr.Button("Fullscreen", variant="secondary")
-
+    gr.Markdown("# Oculus")
+    gr.HTML(f"<p class='disclaimer'>{DISCLAIMER}</p>")
     gr.HTML("<div class='oculus-header-rule'></div>")
     status = gr.HTML(model_status())
 
@@ -560,6 +527,7 @@ with gr.Blocks(
                 sources=["upload", "clipboard"],
                 height=280,
                 placeholder="Drop, browse, or Paste",
+                buttons=["fullscreen", "download"],
             )
         with gr.Column(elem_id="preview_col"):
             image_out = gr.Image(
@@ -567,6 +535,7 @@ with gr.Blocks(
                 label="Preprocessed view",
                 interactive=False,
                 height=280,
+                buttons=["fullscreen", "download"],
             )
 
     with gr.Row():
@@ -579,8 +548,6 @@ with gr.Blocks(
         format_result(["Ready. Upload or paste a fundus image to begin."])
     )
     grades = gr.Label(num_top_classes=4, label="Grade breakdown (Stage 2)")
-
-    fullscreen.click(fn=None, js=FULLSCREEN_JS)
 
     paste.click(fn=None, outputs=paste_data, js=PASTE_JS).then(
         data_url_to_image, inputs=paste_data, outputs=image_in
@@ -598,4 +565,4 @@ with gr.Blocks(
     )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=theme, css=UI_CSS)
