@@ -9,13 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #1F2D3A;
-      --muted: #55697A;
-      --mist: #B7C9D4;
-      --card: rgba(247, 250, 251, 0.94);
-      --line: rgba(255, 255, 255, 0.6);
-      --accent: #3F6A8F;
-      --accent-soft: #8AA3B8;
+      --ink: #F2F0FF;
+      --muted: #B4B0D4;
+      --mist: #A9A6C4;
+      --card: linear-gradient(180deg, rgba(26, 24, 52, 0.72), rgba(12, 12, 28, 0.78));
+      --card-solid: rgba(16, 14, 36, 0.55);
+      --line: rgba(255, 255, 255, 0.10);
+      --accent: #9B8CFF;
+      --accent-soft: rgba(120, 100, 220, 0.55);
       --sage: #7FAE9C;
       --sky: #6B93B8;
       --mint: #8FB5A6;
@@ -135,8 +136,10 @@
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 24px 60px rgba(4,12,22,0.45);
-      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--ink);
     }
     .card-head {
       align-self: stretch;
@@ -145,15 +148,16 @@
       align-items: baseline;
       gap: 8px;
     }
-    .card-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: #fff; }
     .card-head span { font-size: 12px; color: var(--muted); }
     .drop {
       width: 100%;
-      max-width: 320px;
-      aspect-ratio: 1 / 1;
-      border: 2px dashed #9DBBD4;
+      max-width: none;
+      aspect-ratio: 16 / 9;
+      min-height: 180px;
+      border: 1.5px dashed rgba(201, 184, 255, 0.32);
       border-radius: 14px;
-      background: #EEF5F8;
+      background: rgba(8, 8, 20, 0.40);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -165,7 +169,17 @@
       overflow: hidden;
       position: relative;
     }
-    .drop.drag { border-color: var(--accent); background: #e4eef5; }
+    .drop.has-image {
+      aspect-ratio: 16 / 9;
+    }
+    .drop img {
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .drop.drag {
+      border-color: rgba(243, 217, 122, 0.7);
+      background: rgba(120, 90, 255, 0.12);
+    }
     .drop img, .drop .preview-fill {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     }
@@ -177,6 +191,7 @@
       align-items: center;
       gap: 10px;
       font-size: 14px;
+      color: #E4DCFF;
       cursor: pointer;
       min-height: 44px;
     }
@@ -195,26 +210,34 @@
       height: 46px;
       border: none;
       border-radius: 10px;
-      background: var(--accent-soft);
-      color: #fff;
+      background: rgba(120, 100, 220, 0.35);
+      border: 1px solid rgba(201, 184, 255, 0.28);
+      color: #F2F0FF;
       font: 600 15px Inter, sans-serif;
+      backdrop-filter: blur(10px);
     }
-    .btn-primary.ready { background: var(--accent); }
+    .btn-primary.ready {
+      color: #17122e;
+      background: linear-gradient(100deg, #e6dcff, #cfe0ff 55%, #f6e7a8);
+      border-color: transparent;
+      box-shadow: 0 8px 30px rgba(170, 150, 255, 0.28);
+    }
     .btn-primary:disabled { opacity: 0.65; cursor: wait; }
     .btn-secondary {
       height: 46px;
       padding: 0 16px;
-      border: 1px solid #C6D4DB;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
-      background: #fff;
-      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+      color: #E4DCFF;
       font: 500 14px Inter, sans-serif;
+      backdrop-filter: blur(10px);
     }
     .btn-ghost {
       background: none;
       border: none;
       padding: 6px;
-      color: var(--accent);
+      color: #c9b8ff;
       font: 500 13px Inter, sans-serif;
       text-decoration: underline;
     }
@@ -223,7 +246,8 @@
       max-width: 320px;
       aspect-ratio: 1 / 1;
       border-radius: 14px;
-      background: #1E2B33;
+      background: rgba(7, 7, 15, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -265,18 +289,25 @@
       font-family: "Space Grotesk", Inter, sans-serif;
       font-size: 28px;
       font-weight: 600;
+      color: #fff;
     }
     .result-card .detail { font-size: 14px; color: var(--muted); }
     .badge {
-      background: #DCE8F0;
-      color: #2B4C69;
+      background: rgba(155, 140, 255, 0.18);
+      color: #E4DCFF;
+      border: 1px solid rgba(201, 184, 255, 0.28);
       font-size: 13px;
       font-weight: 600;
       padding: 8px 14px;
       border-radius: 999px;
       white-space: nowrap;
+      backdrop-filter: blur(8px);
     }
-    .badge.ok { background: #DCEEE4; color: #2B5A48; }
+    .badge.ok {
+      background: rgba(127, 174, 156, 0.18);
+      color: #C8F0DF;
+      border-color: rgba(127, 174, 156, 0.35);
+    }
     .gauges {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -284,13 +315,16 @@
       width: 100%;
     }
     .gauge {
-      background: #EEF4F3;
+      background: rgba(8, 8, 22, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 16px 14px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      backdrop-filter: blur(12px);
+      color: #F2F0FF;
     }
     .gauge .stage {
       font-size: 12px;
@@ -299,12 +333,13 @@
       text-transform: uppercase;
       color: var(--muted);
     }
-    .gauge .label { font-size: 15px; font-weight: 600; text-align: center; }
+    .gauge .label { font-size: 15px; font-weight: 600; text-align: center; color: #fff; }
     .gauge svg { width: 100%; max-width: 210px; }
     .gauge .value {
       font-family: "Space Grotesk", Inter, sans-serif;
       font-size: 26px;
       font-weight: 600;
+      color: #fff;
     }
     .gauge .thr { font-size: 13px; color: var(--muted); }
     .gauge .verdict { font-size: 13px; font-weight: 600; }
@@ -314,12 +349,13 @@
       align-items: center;
       gap: 12px;
       width: 100%;
+      color: #E4DCFF;
     }
     .grade-row .name { width: 150px; font-size: 14px; flex-shrink: 0; }
     .grade-row .bar {
       flex: 1;
       height: 10px;
-      background: #E1EAEA;
+      background: rgba(255, 255, 255, 0.10);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -334,22 +370,25 @@
       text-align: right;
       font-size: 14px;
       font-weight: 600;
+      color: #fff;
     }
     .placeholder-note {
       align-self: stretch;
       font-size: 14px;
       color: var(--muted);
-      background: #EEF4F3;
+      background: rgba(8, 8, 22, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 14px 16px;
       line-height: 1.45;
+      backdrop-filter: blur(12px);
     }
     .warn-list {
       align-self: stretch;
       margin: 0;
       padding-left: 1.1rem;
       font-size: 13px;
-      color: #8A4B2F;
+      color: #F3D26A;
     }
     .disclaimer {
       font-size: 12px;
@@ -425,13 +464,13 @@
             <label class="drop" id="drop" for="fileInput">
               <img id="uploadPreview" class="hidden" alt="Uploaded fundus image" />
               <div class="drop-hint">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3F6A8F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 16V4"></path>
                   <path d="M7 9l5-5 5 5"></path>
                   <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
                 </svg>
-                <div style="font-size:15px;font-weight:600;color:#1F2D3A">Drop image here</div>
-                <div style="font-size:13px;color:#55697A">or click to browse · JPG or PNG · paste with Ctrl+V</div>
+                <div style="font-size:15px;font-weight:600;color:#F2F0FF">Drop image here</div>
+                <div style="font-size:13px;color:#B4B0D4">or click to browse · JPG or PNG · paste with Ctrl+V</div>
               </div>
               <input type="file" id="fileInput" accept="image/*" hidden />
               <button type="button" class="fs-btn hidden" id="uploadFs" title="Fullscreen">Fullscreen</button>
@@ -460,7 +499,7 @@
               <img id="processedImg" alt="Preprocessed fundus image" />
               <button type="button" class="fs-btn" id="processedFs">Fullscreen</button>
             </div>
-            <div style="font-size:13px;color:#55697A;text-align:center">What the Stage 1 model sees</div>
+            <div style="font-size:13px;color:#B4B0D4;text-align:center">What the Stage 1 model sees</div>
           </div>
         </div>
       </section>
@@ -490,7 +529,7 @@
 
         <div class="rise" style="animation-delay:.45s">
           <div class="card" style="align-items:stretch">
-            <h2 style="margin:0;font-size:16px;font-weight:600;align-self:flex-start">Stage 2 · grade probabilities</h2>
+            <h2 style="margin:0;font-size:16px;font-weight:600;align-self:flex-start;color:#fff">Stage 2 · grade probabilities</h2>
             <div class="grades" id="grades"></div>
             <div class="placeholder-note hidden" id="stage2Note">
               Stage 2 grading model is not loaded yet. Drop <code>stage2_grading.pt</code> into <code>webapp/models/</code> when ready.
@@ -573,19 +612,19 @@
       const ty2 = (100 - 94 * Math.sin(a)).toFixed(1);
       const pass = g.value >= g.threshold;
       const verdict = pass ? g.above : g.below;
-      const verdictColor = pass ? "#2B4C69" : "#3E6B5C";
+      const verdictColor = pass ? "#E4DCFF" : "#C8F0DF";
       return `
         <div class="gauge">
           <div class="stage">${g.stage}</div>
           <div class="label">${g.label}</div>
           <svg viewBox="0 0 200 122" role="img" aria-label="${g.label} ${g.value.toFixed(2)}">
-            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#D8E3E3" stroke-width="16" stroke-linecap="round"></path>
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16" stroke-linecap="round"></path>
             <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="${g.color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${dash}"></path>
-            <line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#1F2D3A" stroke-width="3.5" stroke-linecap="round"></line>
-            <line x1="100" y1="100" x2="100" y2="34" stroke="#1F2D3A" stroke-width="3" stroke-linecap="round" transform="rotate(${angle} 100 100)"></line>
-            <circle cx="100" cy="100" r="7" fill="#1F2D3A"></circle>
-            <text x="20" y="120" font-size="11" fill="#55697A" text-anchor="middle">0</text>
-            <text x="180" y="120" font-size="11" fill="#55697A" text-anchor="middle">1</text>
+            <line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#F2F0FF" stroke-width="3.5" stroke-linecap="round"></line>
+            <line x1="100" y1="100" x2="100" y2="34" stroke="#F2F0FF" stroke-width="3" stroke-linecap="round" transform="rotate(${angle} 100 100)"></line>
+            <circle cx="100" cy="100" r="7" fill="#F2F0FF"></circle>
+            <text x="20" y="120" font-size="11" fill="#B4B0D4" text-anchor="middle">0</text>
+            <text x="180" y="120" font-size="11" fill="#B4B0D4" text-anchor="middle">1</text>
           </svg>
           <div class="value">${g.value.toFixed(2)}</div>
           <div class="thr">Threshold ${g.threshold.toFixed(2)}</div>
@@ -601,7 +640,7 @@
           label: "DR probability",
           value: data.p_dr,
           threshold: data.threshold,
-          color: "#6B93B8",
+          color: "#9B8CFF",
           above: "Above threshold: DR",
           below: "Below threshold: no DR",
         },
@@ -611,7 +650,7 @@
               label: "Grade confidence",
               value: data.grade_conf,
               threshold: 0.60,
-              color: "#7FAE9C",
+              color: "#7FD0C0",
               above: "Confident",
               below: "Low confidence",
             }
@@ -620,7 +659,7 @@
               label: data.has_dr ? "Grade confidence" : "Clear-eye score",
               value: data.has_dr ? 0 : (1 - data.p_dr),
               threshold: data.has_dr ? 0.60 : 0.50,
-              color: "#7FAE9C",
+              color: "#7FD0C0",
               above: data.has_dr ? "Awaiting model" : "Likely clear",
               below: data.has_dr ? "Model not loaded" : "Uncertain",
             },
@@ -629,7 +668,7 @@
           label: "Image quality",
           value: data.quality,
           threshold: qualityThr,
-          color: "#8FB5A6",
+          color: "#F3D26A",
           above: "Gradable",
           below: "Retake image",
         },
@@ -645,7 +684,7 @@
         const max = Math.max(...data.grades.map((g) => g.prob));
         gradesEl.innerHTML = data.grades.map((g) => {
           const pct = Math.round(g.prob * 100);
-          const color = g.prob === max ? "#6B93B8" : "#A9C8BC";
+          const color = g.prob === max ? "#9B8CFF" : "rgba(201,184,255,0.45)";
           return `
             <div class="grade-row">
               <div class="name">${g.name.replace(" - ", " · ").replace("Proliferative", "PDR")}</div>
