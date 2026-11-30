@@ -3,423 +3,274 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Oculus · Screening</title>
+  <title>Oculus · Retinal Screening</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --ink: #F2F0FF;
-      --muted: #B4B0D4;
-      --mist: #A9A6C4;
-      --card: linear-gradient(180deg, rgba(26, 24, 52, 0.72), rgba(12, 12, 28, 0.78));
-      --card-solid: rgba(16, 14, 36, 0.55);
-      --line: rgba(255, 255, 255, 0.10);
-      --accent: #9B8CFF;
-      --accent-soft: rgba(120, 100, 220, 0.55);
-      --sage: #7FAE9C;
-      --sky: #6B93B8;
-      --mint: #8FB5A6;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
+    * { box-sizing: border-box; margin: 0; }
+    html, body {
+      min-height: 100%;
       background: #04050b;
-      font-family: Inter, system-ui, sans-serif;
-      color: var(--ink);
+      color: #eceaf6;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    a { color: #A9D3C4; }
-    input[type=checkbox] { accent-color: #4F8A78; width: 18px; height: 18px; margin: 0; }
-    @keyframes rise { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
-    .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
     #aurora {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 0;
-      background: #04050b;
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      display: block; z-index: 0; background: #04050b;
     }
     .aurora-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background: radial-gradient(120% 80% at 50% 110%, rgba(4,5,11,0.85) 0%, rgba(4,5,11,0) 60%);
     }
-    .page {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      overflow: hidden;
-      background: transparent;
+    .shell {
+      position: relative; z-index: 2;
+      max-width: 980px; margin: 0 auto;
+      padding: 28px 24px 40px;
+      display: flex; flex-direction: column; min-height: 100vh;
     }
     header {
-      position: relative;
-      border-bottom: 1px solid rgba(200,225,235,0.12);
-    }
-    .header-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 18px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(140deg,#3a2d6e,#1a2350);
+      border: 1px solid rgba(201,184,255,0.35);
+      box-shadow: 0 0 24px rgba(140,110,255,0.35);
+    }
     .brand-name {
-      font-family: "Space Grotesk", Inter, sans-serif;
-      font-weight: 600;
-      font-size: 22px;
-      letter-spacing: -0.01em;
-      color: #F2F7F8;
+      font-weight: 800; font-size: 19px; letter-spacing: -0.03em; color: #fff;
     }
-    .brand-sub {
-      font-size: 13px;
-      color: var(--mist);
-      padding-left: 12px;
-      border-left: 1px solid rgba(200,225,235,0.2);
+    .brand-name span { color: #f3d97a; }
+    .header-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; letter-spacing: 0.08em; color: #8d89b3;
     }
-    .team { font-size: 13px; color: var(--mist); }
-    main {
-      position: relative;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 36px 24px 56px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 28px;
-      align-items: flex-start;
+    .status-line {
+      margin-top: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; color: #9a97bb; line-height: 1.5;
     }
-    main.centered { justify-content: center; }
-    .col-upload {
-      flex: 0 1 380px;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+    .hero {
+      text-align: center; padding: 84px 0 44px;
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
     }
-    .col-results {
-      flex: 999 1 560px;
-      min-width: 0;
-      display: none;
-      flex-direction: column;
-      gap: 20px;
+    .hero.compact { padding: 28px 0 20px; }
+    .hero h1 {
+      font-size: clamp(40px, 7vw, 72px); line-height: 1; font-weight: 800;
+      letter-spacing: -0.055em; color: #fff;
+      text-shadow: 0 4px 40px rgba(10,6,30,0.7);
+      text-wrap: balance;
     }
-    .col-results.show { display: flex; }
-    .hero-title {
-      text-align: center;
-      color: #E8F1F3;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 8px 0 4px;
+    .hero p {
+      max-width: 560px; font-size: 16px; line-height: 1.6; color: #d4d1ea;
+      text-shadow: 0 2px 18px rgba(4,5,11,0.9);
     }
-    .hero-title h1 {
-      margin: 0;
-      font-family: "Space Grotesk", Inter, sans-serif;
-      font-size: 34px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-    .hero-title p { margin: 0; font-size: 15px; color: var(--mist); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    .panel {
+      border-radius: 22px; padding: 24px 26px 26px;
+      background: linear-gradient(180deg, rgba(26,24,52,0.78), rgba(12,12,28,0.86));
+      border: 1px solid rgba(255,255,255,0.09);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      color: var(--ink);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
     }
-    .card-head {
-      align-self: stretch;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
     }
-    .card-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: #fff; }
-    .card-head span { font-size: 12px; color: var(--muted); }
-    .drop {
-      width: 100%;
-      max-width: none;
-      aspect-ratio: 16 / 9;
-      min-height: 180px;
-      border: 1.5px dashed rgba(201, 184, 255, 0.32);
-      border-radius: 14px;
-      background: rgba(8, 8, 20, 0.40);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      text-align: center;
-      padding: 20px;
-      overflow: hidden;
-      position: relative;
+    .panel-head h2 {
+      font-weight: 700; font-size: 15px; letter-spacing: -0.02em; color: #fff;
     }
-    .drop.has-image {
-      aspect-ratio: 16 / 9;
+    .step-label {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; color: #9a97bb;
     }
-    .drop.drag {
-      border-color: rgba(243, 217, 122, 0.7);
-      background: rgba(120, 90, 255, 0.12);
+    .dropzone {
+      border-radius: 16px;
+      border: 1.5px dashed rgba(201,184,255,0.28);
+      background: rgba(8,8,20,0.35);
+      padding: 48px 24px 40px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 14px;
+      transition: background .25s, border-color .25s;
     }
-    .drop img, .drop .preview-fill {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: rgba(0, 0, 0, 0.35);
+    .dropzone.drag {
+      border-color: rgba(243,217,122,0.7);
+      background: rgba(120,90,255,0.10);
     }
-    .drop-hint { position: relative; z-index: 1; }
-    .drop.has-image .drop-hint { display: none; }
-    .check-row {
-      align-self: stretch;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      color: #E4DCFF;
-      cursor: pointer;
-      min-height: 44px;
+    .eye-halo {
+      width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(120,90,255,0.18), rgba(120,90,255,0) 70%);
     }
-    .actions {
-      align-self: stretch;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+    .eye-core {
+      width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 40%, #2a2350, #14122a);
+      border: 1px solid rgba(201,184,255,0.3);
+      box-shadow: 0 0 30px rgba(110,140,255,0.25);
     }
-    button {
-      font-family: Inter, sans-serif;
-      cursor: pointer;
+    .drop-title {
+      font-weight: 700; font-size: 20px; letter-spacing: -0.03em; color: #fff; margin-top: 4px;
     }
-    .btn-primary {
-      flex: 1;
-      height: 46px;
-      border: none;
-      border-radius: 10px;
-      background: rgba(120, 100, 220, 0.35);
-      border: 1px solid rgba(201, 184, 255, 0.28);
-      color: #F2F0FF;
-      font: 600 15px Inter, sans-serif;
-      backdrop-filter: blur(10px);
-    }
-    .btn-primary.ready {
-      color: #17122e;
+    .drop-sub { font-size: 14px; color: #b4b1cf; }
+    .btn-choose {
+      margin-top: 8px; display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 700; font-size: 14px; color: #17122e;
       background: linear-gradient(100deg, #e6dcff, #cfe0ff 55%, #f6e7a8);
-      border-color: transparent;
-      box-shadow: 0 8px 30px rgba(170, 150, 255, 0.28);
+      box-shadow: 0 8px 30px rgba(170,150,255,0.35);
+      transition: transform .15s, box-shadow .15s;
     }
-    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
-    .btn-secondary {
-      height: 46px;
-      padding: 0 16px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #E4DCFF;
-      font: 500 14px Inter, sans-serif;
-      backdrop-filter: blur(10px);
+    .btn-choose:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 36px rgba(243,217,122,0.4);
     }
-    .btn-ghost {
-      background: none;
-      border: none;
-      padding: 6px;
-      color: #c9b8ff;
-      font: 500 13px Inter, sans-serif;
-      text-decoration: underline;
+    .fmt-note {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; color: #8784a8; margin-top: 4px;
     }
-    .processed-frame {
-      width: 100%;
-      max-width: 320px;
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      background: rgba(7, 7, 15, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      cursor: zoom-in;
+    .review {
+      display: none;
+      grid-template-columns: minmax(0,1fr) minmax(220px,300px);
+      gap: 20px; align-items: stretch;
+    }
+    .review.show { display: grid; }
+    @media (max-width: 720px) {
+      .review.show { grid-template-columns: 1fr; }
+    }
+    .preview-frame {
+      border-radius: 16px; overflow: hidden; background: #07070f;
+      border: 1px solid rgba(255,255,255,0.08);
+      display: grid; place-items: center; min-height: 320px;
       position: relative;
     }
-    .processed-frame img {
-      width: 100%; height: 100%; object-fit: cover;
+    .preview-frame img {
+      max-width: 100%; max-height: 420px; display: block; object-fit: contain;
     }
     .fs-btn {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      z-index: 2;
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 8px;
+      position: absolute; right: 10px; bottom: 10px;
+      height: 34px; padding: 0 12px; border-radius: 8px; cursor: pointer;
       border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(14,27,42,0.72);
-      color: #F2F7F8;
-      font: 500 12px Inter, sans-serif;
+      background: rgba(14,27,42,0.72); color: #F2F7F8;
+      font: 500 12px "Plus Jakarta Sans", sans-serif;
     }
+    .review-side {
+      display: flex; flex-direction: column; gap: 14px; padding: 6px 2px;
+    }
+    .ready-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; letter-spacing: 0.12em; color: #f3d97a;
+    }
+    .file-name {
+      font-weight: 700; font-size: 17px; color: #fff; word-break: break-all;
+    }
+    .file-meta { font-size: 13px; color: #a9a6c4; }
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: #d4d1ea; cursor: pointer;
+    }
+    input[type=checkbox] { accent-color: #c9b8ff; width: 16px; height: 16px; }
+    .btn-continue {
+      padding: 12px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 700; font-size: 14px; color: #17122e;
+      background: linear-gradient(100deg, #e6dcff, #cfe0ff 55%, #f6e7a8);
+    }
+    .btn-continue:disabled { opacity: 0.65; cursor: wait; }
+    .side-actions { display: flex; gap: 10px; }
+    .btn-side {
+      flex: 1; padding: 10px; border-radius: 10px; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 13px;
+    }
+    .btn-replace {
+      color: #e4dcff; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-remove {
+      color: #b4b1cf; background: transparent;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .privacy {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 22px; font-size: 12px; color: #9a97bb; text-align: center;
+    }
+    .results { display: none; margin-top: 22px; flex-direction: column; gap: 18px; }
+    .results.show { display: flex; }
     .result-card {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 16px;
     }
-    .result-card .kicker {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
+    .kicker {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #9a97bb;
     }
-    .result-card .headline {
-      font-family: "Space Grotesk", Inter, sans-serif;
-      font-size: 28px;
-      font-weight: 600;
-      color: #fff;
+    .headline {
+      font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: #fff;
+      margin-top: 4px;
     }
-    .result-card .detail { font-size: 14px; color: var(--muted); }
+    .detail { font-size: 14px; color: #b4b1cf; margin-top: 4px; }
     .badge {
-      background: rgba(155, 140, 255, 0.18);
-      color: #E4DCFF;
-      border: 1px solid rgba(201, 184, 255, 0.28);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      white-space: nowrap;
-      backdrop-filter: blur(8px);
+      background: rgba(155,140,255,0.18); color: #E4DCFF;
+      border: 1px solid rgba(201,184,255,0.28);
+      font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
     }
     .badge.ok {
-      background: rgba(127, 174, 156, 0.18);
-      color: #C8F0DF;
-      border-color: rgba(127, 174, 156, 0.35);
+      background: rgba(127,174,156,0.18); color: #C8F0DF;
+      border-color: rgba(127,174,156,0.35);
     }
+    .processed-row {
+      display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: center;
+    }
+    @media (max-width: 640px) {
+      .processed-row { grid-template-columns: 1fr; }
+    }
+    .processed-thumb {
+      width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
+      background: #07070f; border: 1px solid rgba(255,255,255,0.08);
+      cursor: zoom-in;
+    }
+    .processed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .gauges {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      width: 100%;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;
     }
     .gauge {
-      background: rgba(8, 8, 22, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 16px 14px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(12px);
-      color: #F2F0FF;
+      background: rgba(8,8,22,0.45); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px 14px 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
     .gauge .stage {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
+      font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
+      text-transform: uppercase; color: #9a97bb;
     }
     .gauge .label { font-size: 15px; font-weight: 600; text-align: center; color: #fff; }
     .gauge svg { width: 100%; max-width: 210px; }
-    .gauge .value {
-      font-family: "Space Grotesk", Inter, sans-serif;
-      font-size: 26px;
-      font-weight: 600;
-      color: #fff;
-    }
-    .gauge .thr { font-size: 13px; color: var(--muted); }
+    .gauge .value { font-size: 26px; font-weight: 700; color: #fff; }
+    .gauge .thr { font-size: 13px; color: #9a97bb; }
     .gauge .verdict { font-size: 13px; font-weight: 600; }
-    .grades { width: 100%; display: flex; flex-direction: column; gap: 14px; }
-    .grade-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      color: #E4DCFF;
-    }
+    .grades { display: flex; flex-direction: column; gap: 14px; }
+    .grade-row { display: flex; align-items: center; gap: 12px; color: #E4DCFF; }
     .grade-row .name { width: 150px; font-size: 14px; flex-shrink: 0; }
     .grade-row .bar {
-      flex: 1;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.10);
-      border-radius: 999px;
-      overflow: hidden;
+      flex: 1; height: 10px; background: rgba(255,255,255,0.10);
+      border-radius: 999px; overflow: hidden;
     }
-    .grade-row .fill {
-      height: 100%;
-      border-radius: 999px;
-      width: 0;
-      transition: width 0.7s cubic-bezier(.2,.8,.2,1);
+    .grade-row .fill { height: 100%; border-radius: 999px; }
+    .grade-row .pct { width: 44px; text-align: right; font-size: 14px; font-weight: 600; color: #fff; }
+    .note {
+      font-size: 14px; color: #b4b1cf;
+      background: rgba(8,8,22,0.45); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 14px 16px; line-height: 1.45;
     }
-    .grade-row .pct {
-      width: 44px;
-      text-align: right;
-      font-size: 14px;
-      font-weight: 600;
-      color: #fff;
-    }
-    .placeholder-note {
-      align-self: stretch;
-      font-size: 14px;
-      color: var(--muted);
-      background: rgba(8, 8, 22, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 14px 16px;
-      line-height: 1.45;
-      backdrop-filter: blur(12px);
-    }
-    .warn-list {
-      align-self: stretch;
-      margin: 0;
-      padding-left: 1.1rem;
-      font-size: 13px;
-      color: #F3D26A;
-    }
-    .disclaimer {
-      font-size: 12px;
-      color: var(--mist);
-      line-height: 1.5;
-    }
-    .status-line {
-      font-size: 12px;
-      color: rgba(183,201,212,0.85);
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 24px 8px;
-      position: relative;
-    }
+    .warn-list { margin: 0 0 12px; padding-left: 1.1rem; font-size: 13px; color: #F3D26A; }
+    .disclaimer { font-size: 12px; color: #9a97bb; line-height: 1.5; }
     .lightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(4, 12, 22, 0.88);
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      cursor: zoom-out;
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(4,12,22,0.88); align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out;
     }
     .lightbox.show { display: flex; }
     .lightbox img {
-      max-width: min(92vw, 920px);
-      max-height: 90vh;
-      border-radius: 12px;
+      max-width: min(92vw, 920px); max-height: 90vh; border-radius: 12px;
       box-shadow: 0 24px 80px rgba(0,0,0,0.5);
     }
     .hidden { display: none !important; }
@@ -428,178 +279,197 @@
 <body>
   <canvas id="aurora" aria-hidden="true"></canvas>
   <div class="aurora-veil" aria-hidden="true"></div>
-  <div class="page" id="page">
 
+  <div class="shell">
     <header>
-      <div class="header-inner">
-        <div class="brand">
-          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-            <circle cx="17" cy="17" r="15" fill="none" stroke="#A9D3C4" stroke-width="1.6"></circle>
-            <circle cx="17" cy="17" r="7" fill="#7FA6C9"></circle>
-            <circle cx="17" cy="17" r="3" fill="#0E1B2A"></circle>
-            <path d="M6 28 L28 6" stroke="#A9D3C4" stroke-width="1.6"></path>
-            <path d="M22 6 H28 V12" fill="none" stroke="#A9D3C4" stroke-width="1.6"></path>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4dcff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path>
+            <path d="M5.5 12s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z"></path>
+            <circle cx="12" cy="12" r="1.6" fill="#f3e6a6" stroke="none"></circle>
           </svg>
-          <div class="brand-name">Oculus</div>
-          <div class="brand-sub">Diabetic retinopathy screening</div>
         </div>
-        <div class="team">Team Vector · RBC Borealis Let’s SOLVE it</div>
+        <div class="brand-name">oculus<span>.</span></div>
       </div>
+      <div class="header-tag">RETINAL SCREENING</div>
     </header>
-    <div class="status-line" id="statusLine">Loading model status…</div>
 
-    <main id="main" class="centered">
-      <section class="col-upload">
-        <div class="hero-title rise" id="hero">
-          <h1>Screen a fundus image</h1>
-          <p>Upload a retinal photo to check for diabetic retinopathy.</p>
-        </div>
+    <div class="status-line" id="statusLine">Checking Stage 1 model…</div>
 
-        <div class="rise">
-          <div class="card">
-            <div class="card-head">
-              <h2>Fundus image</h2>
-              <span>Resized to 512 × 512</span>
-            </div>
+    <section class="hero" id="hero">
+      <h1>A closer look starts here.</h1>
+      <p>Select a clear picture of your eye or retina. You can review the image before taking any further steps.</p>
+    </section>
 
-            <label class="drop" id="drop" for="fileInput">
-              <img id="uploadPreview" class="hidden" alt="Uploaded fundus image" />
-              <div class="drop-hint">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 16V4"></path>
-                  <path d="M7 9l5-5 5 5"></path>
-                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
-                </svg>
-                <div style="font-size:15px;font-weight:600;color:#F2F0FF">Drop image here</div>
-                <div style="font-size:13px;color:#B4B0D4">or click to browse · JPG or PNG · paste with Ctrl+V</div>
-              </div>
-              <input type="file" id="fileInput" accept="image/*" hidden />
-              <button type="button" class="fs-btn hidden" id="uploadFs" title="Fullscreen">Fullscreen</button>
-            </label>
+    <section class="panel" id="uploadPanel">
+      <div class="panel-head">
+        <h2>Your eye image</h2>
+        <div class="step-label" id="stepLabel">01 / Select image</div>
+      </div>
 
-            <label class="check-row">
-              <input type="checkbox" id="alreadyProcessed" />
-              Image has already been processed
-            </label>
-
-            <div class="actions">
-              <button type="button" class="btn-primary" id="btnPaste">Paste</button>
-              <button type="button" class="btn-primary" id="btnAnalyse" disabled>Analyze image</button>
-              <button type="button" class="btn-secondary hidden" id="btnReset">New scan</button>
-            </div>
+      <div class="dropzone" id="dropzone">
+        <div class="eye-halo">
+          <div class="eye-core">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path>
+              <path d="M5.5 12s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z"></path>
+              <circle cx="12" cy="12" r="1.6" fill="#f3d97a" stroke="none"></circle>
+            </svg>
           </div>
         </div>
+        <div class="drop-title">Bring your image into focus</div>
+        <div class="drop-sub">Drag and drop your image here, or choose one from your device.</div>
+        <button type="button" class="btn-choose" id="btnChoose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"></path>
+          </svg>
+          Choose an image
+        </button>
+        <div class="fmt-note">JPG, PNG, or WebP · Up to 20 MB · Paste with Ctrl+V</div>
+      </div>
 
-        <div class="rise hidden" id="processedCard" style="animation-delay:.1s">
-          <div class="card">
-            <div class="card-head">
-              <h2>Processed version</h2>
-              <span id="processedNote">Auto-generated</span>
-            </div>
-            <div class="processed-frame" id="processedFrame">
-              <img id="processedImg" alt="Preprocessed fundus image" />
-              <button type="button" class="fs-btn" id="processedFs">Fullscreen</button>
-            </div>
-            <div style="font-size:13px;color:#B4B0D4;text-align:center">What the Stage 1 model sees</div>
+      <div class="review" id="review">
+        <div class="preview-frame">
+          <img id="previewImg" alt="Selected eye image" />
+          <button type="button" class="fs-btn" id="previewFs">Fullscreen</button>
+        </div>
+        <div class="review-side">
+          <div class="ready-tag">READY FOR REVIEW</div>
+          <div class="file-name" id="fileName">—</div>
+          <div class="file-meta" id="fileMeta">—</div>
+          <label class="check-row">
+            <input type="checkbox" id="alreadyProcessed" />
+            Image has already been processed
+          </label>
+          <div style="flex:1"></div>
+          <button type="button" class="btn-continue" id="btnContinue">Analyze image</button>
+          <div class="side-actions">
+            <button type="button" class="btn-side btn-replace" id="btnReplace">Replace</button>
+            <button type="button" class="btn-side btn-remove" id="btnRemove">Remove</button>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="col-results" id="results">
-        <div class="rise" style="animation-delay:.15s">
-          <div class="card result-card">
-            <div>
-              <div class="kicker">Result</div>
-              <div class="headline" id="headline">—</div>
-              <div class="detail" id="detail">—</div>
-            </div>
-            <span class="badge" id="badge">—</span>
-          </div>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+    </section>
+
+    <div class="privacy" id="privacy">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"></path>
+        <path d="M9 12l2 2 4-4"></path>
+      </svg>
+      Your image is previewed on this device only until you analyze; analysis runs locally on this machine.
+    </div>
+
+    <section class="results" id="results">
+      <div class="panel result-card">
+        <div>
+          <div class="kicker">Result</div>
+          <div class="headline" id="headline">—</div>
+          <div class="detail" id="detail">—</div>
         </div>
+        <span class="badge" id="badge">—</span>
+      </div>
 
-        <div class="rise" style="animation-delay:.3s">
-          <div class="card" style="align-items:stretch">
-            <div class="card-head">
-              <h2>Analyzed details</h2>
-              <span>Threshold shown as dark tick</span>
-            </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Processed view · Stage 1 input</h2>
+          <div class="step-label" id="processedNote">Auto-generated</div>
+        </div>
+        <div class="processed-row">
+          <div class="processed-thumb" id="processedThumb">
+            <img id="processedImg" alt="Preprocessed fundus image" />
+          </div>
+          <div>
             <ul class="warn-list hidden" id="warnList"></ul>
             <div class="gauges" id="gauges"></div>
           </div>
         </div>
+      </div>
 
-        <div class="rise" style="animation-delay:.45s">
-          <div class="card" style="align-items:stretch">
-            <h2 style="margin:0;font-size:16px;font-weight:600;align-self:flex-start;color:#fff">Stage 2 · grade probabilities</h2>
-            <div class="grades" id="grades"></div>
-            <div class="placeholder-note hidden" id="stage2Note">
-              Stage 2 grading model is not loaded yet. Drop <code>stage2_grading.pt</code> into <code>webapp/models/</code> when ready.
-            </div>
-          </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Stage 2 · grade probabilities</h2>
         </div>
+        <div class="grades" id="grades"></div>
+        <div class="note hidden" id="stage2Note"></div>
+      </div>
 
-        <div class="disclaimer">
-          Screening aid only. Not a diagnosis. Results should be reviewed by a qualified eye care professional.
-        </div>
-      </section>
-    </main>
+      <div class="disclaimer">
+        Screening aid only. Not a diagnosis. Results should be reviewed by a qualified eye care professional.
+      </div>
+    </section>
   </div>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-label="Fullscreen image">
     <img id="lightboxImg" alt="" />
   </div>
 
+  <script src="/assets/aurora.js"></script>
   <script>
-    const state = {
-      file: null,
-      objectUrl: null,
-      analyzed: false,
-    };
+    const state = { file: null, url: null };
 
     const $ = (id) => document.getElementById(id);
-    const drop = $("drop");
+    const dropzone = $("dropzone");
+    const review = $("review");
     const fileInput = $("fileInput");
-    const uploadPreview = $("uploadPreview");
-    const btnAnalyse = $("btnAnalyse");
-    const btnPaste = $("btnPaste");
-    const btnReset = $("btnReset");
-    const results = $("results");
-    const main = $("main");
-    const hero = $("hero");
 
-    function setReady(ready) {
-      btnAnalyse.disabled = !ready;
-      btnAnalyse.classList.toggle("ready", ready);
+    function fmtSize(bytes) {
+      return (bytes / 1048576).toFixed(2) + " MB";
     }
 
-    function setImageFile(file) {
-      if (!file || !file.type.startsWith("image/")) return;
-      if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+    function setIdle() {
+      dropzone.classList.remove("hidden");
+      review.classList.remove("show");
+      $("stepLabel").textContent = "01 / Select image";
+      $("hero").classList.remove("compact");
+      $("hero").classList.remove("hidden");
+      $("privacy").classList.remove("hidden");
+      $("results").classList.remove("show");
+    }
+
+    function setReview() {
+      dropzone.classList.add("hidden");
+      review.classList.add("show");
+      $("stepLabel").textContent = "02 / Review image";
+      $("hero").classList.add("compact");
+      $("results").classList.remove("show");
+    }
+
+    function clearFile() {
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.file = null;
+      state.url = null;
+      fileInput.value = "";
+      $("alreadyProcessed").checked = false;
+      setIdle();
+    }
+
+    function setFile(file) {
+      if (!file) return;
+      if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+        alert("Please use a JPG, PNG, or WebP image.");
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        alert("Image must be 20 MB or smaller.");
+        return;
+      }
+      if (state.url) URL.revokeObjectURL(state.url);
       state.file = file;
-      state.objectUrl = URL.createObjectURL(file);
-      state.analyzed = false;
-      uploadPreview.src = state.objectUrl;
-      uploadPreview.classList.remove("hidden");
-      drop.classList.add("has-image");
-      $("uploadFs").classList.remove("hidden");
-      setReady(true);
-      hideResults();
+      state.url = URL.createObjectURL(file);
+      $("previewImg").src = state.url;
+      $("fileName").textContent = file.name || "pasted-image.png";
+      $("fileMeta").textContent =
+        (file.type.split("/")[1] || "image").toUpperCase() + " · " + fmtSize(file.size);
+      setReview();
     }
 
-    function hideResults() {
-      results.classList.remove("show");
-      main.classList.add("centered");
-      hero.classList.remove("hidden");
-      btnReset.classList.add("hidden");
-      $("processedCard").classList.add("hidden");
-    }
-
-    function showResults() {
-      results.classList.add("show");
-      main.classList.remove("centered");
-      hero.classList.add("hidden");
-      btnReset.classList.remove("hidden");
-      $("processedCard").classList.remove("hidden");
+    function openLightbox(src) {
+      if (!src) return;
+      $("lightboxImg").src = src;
+      $("lightbox").classList.add("show");
     }
 
     function gaugeHTML(g) {
@@ -634,7 +504,6 @@
     }
 
     function renderGauges(data) {
-      const qualityThr = 0.40;
       const gauges = [
         {
           stage: "Stage 1",
@@ -668,7 +537,7 @@
           stage: "Input",
           label: "Image quality",
           value: data.quality,
-          threshold: qualityThr,
+          threshold: 0.40,
           color: "#F3D26A",
           above: "Gradable",
           below: "Retake image",
@@ -706,11 +575,15 @@
 
     async function analyse() {
       if (!state.file) return;
-      btnAnalyse.disabled = true;
-      btnAnalyse.textContent = "Analyzing…";
+      const btn = $("btnContinue");
+      btn.disabled = true;
+      btn.textContent = "Analyzing…";
+      $("stepLabel").textContent = "03 / Analyzing";
+
       const form = new FormData();
       form.append("image", state.file, state.file.name || "fundus.jpg");
       form.append("already_processed", $("alreadyProcessed").checked ? "true" : "false");
+
       try {
         const res = await fetch("/api/analyse", { method: "POST", body: form });
         const data = await res.json();
@@ -734,93 +607,68 @@
 
         renderGauges(data);
         renderGrades(data);
-        state.analyzed = true;
-        showResults();
+
+        $("hero").classList.add("hidden");
+        $("privacy").classList.add("hidden");
+        $("results").classList.add("show");
+        $("stepLabel").textContent = "04 / Results";
+        $("results").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
         alert(err.message || String(err));
+        $("stepLabel").textContent = "02 / Review image";
       } finally {
-        btnAnalyse.textContent = "Analyze image";
-        setReady(!!state.file);
-      }
-    }
-
-    function reset() {
-      if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
-      state.file = null;
-      state.objectUrl = null;
-      state.analyzed = false;
-      uploadPreview.removeAttribute("src");
-      uploadPreview.classList.add("hidden");
-      drop.classList.remove("has-image");
-      $("uploadFs").classList.add("hidden");
-      fileInput.value = "";
-      $("alreadyProcessed").checked = false;
-      setReady(false);
-      hideResults();
-    }
-
-    function openLightbox(src) {
-      if (!src) return;
-      $("lightboxImg").src = src;
-      $("lightbox").classList.add("show");
-    }
-
-    async function pasteImage() {
-      try {
-        const items = await navigator.clipboard.read();
-        for (const item of items) {
-          const type = item.types.find((t) => t.startsWith("image/"));
-          if (!type) continue;
-          const blob = await item.getType(type);
-          setImageFile(new File([blob], "paste.png", { type }));
-          return;
-        }
-        alert("No image on the clipboard. Copy an image first, then Paste.");
-      } catch (e) {
-        alert("Clipboard blocked. Copy an image, click the drop zone, then press Ctrl+V — or browse a file.");
+        btn.disabled = false;
+        btn.textContent = "Analyze image";
       }
     }
 
     // Events
-    fileInput.addEventListener("change", (e) => setImageFile(e.target.files[0]));
-    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("drag"); });
-    drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
-    drop.addEventListener("drop", (e) => {
-      e.preventDefault();
-      drop.classList.remove("drag");
-      setImageFile(e.dataTransfer.files[0]);
+    $("btnChoose").addEventListener("click", () => fileInput.click());
+    $("btnReplace").addEventListener("click", () => fileInput.click());
+    $("btnRemove").addEventListener("click", clearFile);
+    $("btnContinue").addEventListener("click", analyse);
+    fileInput.addEventListener("change", (e) => {
+      setFile(e.target.files[0]);
+      e.target.value = "";
     });
-    btnAnalyse.addEventListener("click", analyse);
-    btnPaste.addEventListener("click", pasteImage);
-    btnReset.addEventListener("click", reset);
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("drag");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("drag");
+      setFile(e.dataTransfer.files[0]);
+    });
+
     document.addEventListener("paste", (e) => {
       const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
       if (!item) return;
       const file = item.getAsFile();
-      if (file) setImageFile(file);
+      if (file) setFile(file);
     });
-    $("uploadFs").addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openLightbox(uploadPreview.src);
-    });
-    $("processedFs").addEventListener("click", (e) => {
-      e.stopPropagation();
-      openLightbox($("processedImg").src);
-    });
-    $("processedFrame").addEventListener("click", () => openLightbox($("processedImg").src));
+
+    $("previewFs").addEventListener("click", () => openLightbox($("previewImg").src));
+    $("processedThumb").addEventListener("click", () => openLightbox($("processedImg").src));
     $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("show"));
 
     fetch("/api/status")
       .then((r) => r.json())
       .then((s) => {
+        const ok = s.stage1 && !String(s.stage1).toLowerCase().includes("no model");
         $("statusLine").textContent =
-          `Stage 1 · ${s.stage1}  ·  Threshold ${s.threshold.toFixed(3)} (${s.threshold_source})  ·  Stage 2 · ${s.stage2}`;
+          (ok ? "Stage 1 ready · " : "Stage 1 missing · ") +
+          `${s.stage1} · threshold ${Number(s.threshold).toFixed(3)} (${s.threshold_source}) · Stage 2 · ${s.stage2}`;
+        if (!ok) {
+          $("btnContinue").disabled = true;
+          $("btnContinue").textContent = "Stage 1 model missing";
+        }
       })
       .catch(() => {
-        $("statusLine").textContent = "Could not reach the API.";
+        $("statusLine").textContent = "Could not reach the API. Is python server.py running?";
       });
   </script>
-  <script src="/assets/aurora.js"></script>
 </body>
 </html>
