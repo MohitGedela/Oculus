@@ -15,10 +15,10 @@ If a model file is missing, that stage shows **No model found**.
 ```bash
 cd webapp
 pip install -r requirements.txt
-python app.py
+python server.py
 ```
 
-Then open http://127.0.0.1:7860.
+Then open http://127.0.0.1:7860. The UI matches the Oculus mockup (aurora background, gauges, cards). Stage 1 uses `models/stage1_binary.pt`. Stage 2 appears when `models/stage2_grading.pt` is added.
 
 ## Models
 

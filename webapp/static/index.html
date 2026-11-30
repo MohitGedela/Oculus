@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oculus · Screening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1F2D3A;
+      --muted: #55697A;
+      --mist: #B7C9D4;
+      --card: rgba(247, 250, 251, 0.94);
+      --line: rgba(255, 255, 255, 0.6);
+      --accent: #3F6A8F;
+      --accent-soft: #8AA3B8;
+      --sage: #7FAE9C;
+      --sky: #6B93B8;
+      --mint: #8FB5A6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0E1B2A;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--ink);
+    }
+    a { color: #A9D3C4; }
+    input[type=checkbox] { accent-color: #4F8A78; width: 18px; height: 18px; margin: 0; }
+    @keyframes rise { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes drift { 0%, 100% { opacity: .55; } 50% { opacity: .85; } }
+    .aur { animation: drift 9s ease-in-out infinite; }
+    .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .page {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0C1826 0%, #12263A 55%, #10293A 100%);
+    }
+    .layer-stars, .layer-aurora, .layer-grid {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .layer-stars {
+      left: 0; right: 0; top: -900px; bottom: -200px;
+      background-image:
+        radial-gradient(1.2px 1.2px at 24px 38px, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1px 1px at 140px 90px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.4px 1.4px at 80px 170px, rgba(220,235,255,0.6), transparent),
+        radial-gradient(1px 1px at 190px 20px, rgba(255,255,255,0.45), transparent);
+      background-size: 220px 220px;
+    }
+    .layer-aurora { inset: 0; }
+    .layer-grid {
+      left: 0; right: 0; top: -900px; bottom: -200px;
+      background-image:
+        linear-gradient(rgba(170,200,220,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(170,200,220,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    header {
+      position: relative;
+      border-bottom: 1px solid rgba(200,225,235,0.12);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-name {
+      font-family: "Space Grotesk", Inter, sans-serif;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+      color: #F2F7F8;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--mist);
+      padding-left: 12px;
+      border-left: 1px solid rgba(200,225,235,0.2);
+    }
+    .team { font-size: 13px; color: var(--mist); }
+    main {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 56px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: flex-start;
+    }
+    main.centered { justify-content: center; }
+    .col-upload {
+      flex: 0 1 380px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .col-results {
+      flex: 999 1 560px;
+      min-width: 0;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .col-results.show { display: flex; }
+    .hero-title {
+      text-align: center;
+      color: #E8F1F3;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 0 4px;
+    }
+    .hero-title h1 {
+      margin: 0;
+      font-family: "Space Grotesk", Inter, sans-serif;
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .hero-title p { margin: 0; font-size: 15px; color: var(--mist); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(4,12,22,0.45);
+      backdrop-filter: blur(10px);
+    }
+    .card-head {
+      align-self: stretch;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .card-head span { font-size: 12px; color: var(--muted); }
+    .drop {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      border: 2px dashed #9DBBD4;
+      border-radius: 14px;
+      background: #EEF5F8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: center;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .drop.drag { border-color: var(--accent); background: #e4eef5; }
+    .drop img, .drop .preview-fill {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .drop-hint { position: relative; z-index: 1; }
+    .drop.has-image .drop-hint { display: none; }
+    .check-row {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .actions {
+      align-self: stretch;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: Inter, sans-serif;
+      cursor: pointer;
+    }
+    .btn-primary {
+      flex: 1;
+      height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: #fff;
+      font: 600 15px Inter, sans-serif;
+    }
+    .btn-primary.ready { background: var(--accent); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    .btn-secondary {
+      height: 46px;
+      padding: 0 16px;
+      border: 1px solid #C6D4DB;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: 500 14px Inter, sans-serif;
+    }
+    .btn-ghost {
+      background: none;
+      border: none;
+      padding: 6px;
+      color: var(--accent);
+      font: 500 13px Inter, sans-serif;
+      text-decoration: underline;
+    }
+    .processed-frame {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background: #1E2B33;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .processed-frame img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .fs-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 2;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(14,27,42,0.72);
+      color: #F2F7F8;
+      font: 500 12px Inter, sans-serif;
+    }
+    .result-card {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .result-card .kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .result-card .headline {
+      font-family: "Space Grotesk", Inter, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .result-card .detail { font-size: 14px; color: var(--muted); }
+    .badge {
+      background: #DCE8F0;
+      color: #2B4C69;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: #DCEEE4; color: #2B5A48; }
+    .gauges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+    .gauge {
+      background: #EEF4F3;
+      border-radius: 14px;
+      padding: 16px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .gauge .stage {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .gauge .label { font-size: 15px; font-weight: 600; text-align: center; }
+    .gauge svg { width: 100%; max-width: 210px; }
+    .gauge .value {
+      font-family: "Space Grotesk", Inter, sans-serif;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .gauge .thr { font-size: 13px; color: var(--muted); }
+    .gauge .verdict { font-size: 13px; font-weight: 600; }
+    .grades { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+    .grade-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .grade-row .name { width: 150px; font-size: 14px; flex-shrink: 0; }
+    .grade-row .bar {
+      flex: 1;
+      height: 10px;
+      background: #E1EAEA;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .grade-row .fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0;
+      transition: width 0.7s cubic-bezier(.2,.8,.2,1);
+    }
+    .grade-row .pct {
+      width: 44px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .placeholder-note {
+      align-self: stretch;
+      font-size: 14px;
+      color: var(--muted);
+      background: #EEF4F3;
+      border-radius: 12px;
+      padding: 14px 16px;
+      line-height: 1.45;
+    }
+    .warn-list {
+      align-self: stretch;
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 13px;
+      color: #8A4B2F;
+    }
+    .disclaimer {
+      font-size: 12px;
+      color: var(--mist);
+      line-height: 1.5;
+    }
+    .status-line {
+      font-size: 12px;
+      color: rgba(183,201,212,0.85);
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px 8px;
+      position: relative;
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 12, 22, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.show { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 920px);
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="page" id="page">
+    <div class="layer-stars" id="layerStars" aria-hidden="true"></div>
+    <div class="layer-aurora" id="layerAurora" aria-hidden="true">
+      <div class="aur" style="position:absolute;left:-10%;top:-18%;width:70%;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,170,150,0.55),transparent);filter:blur(50px);transform:rotate(-12deg)"></div>
+      <div class="aur" style="position:absolute;right:-12%;top:-10%;width:65%;height:460px;border-radius:50%;background:radial-gradient(closest-side,rgba(100,140,190,0.5),transparent);filter:blur(60px);transform:rotate(10deg);animation-delay:-4s"></div>
+      <div class="aur" style="position:absolute;left:25%;top:8%;width:50%;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(150,200,180,0.35),transparent);filter:blur(40px);animation-delay:-2s"></div>
+    </div>
+    <div class="layer-grid" id="layerGrid" aria-hidden="true"></div>
+
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <circle cx="17" cy="17" r="15" fill="none" stroke="#A9D3C4" stroke-width="1.6"></circle>
+            <circle cx="17" cy="17" r="7" fill="#7FA6C9"></circle>
+            <circle cx="17" cy="17" r="3" fill="#0E1B2A"></circle>
+            <path d="M6 28 L28 6" stroke="#A9D3C4" stroke-width="1.6"></path>
+            <path d="M22 6 H28 V12" fill="none" stroke="#A9D3C4" stroke-width="1.6"></path>
+          </svg>
+          <div class="brand-name">Oculus</div>
+          <div class="brand-sub">Diabetic retinopathy screening</div>
+        </div>
+        <div class="team">Team Vector · RBC Borealis Let’s SOLVE it</div>
+      </div>
+    </header>
+    <div class="status-line" id="statusLine">Loading model status…</div>
+
+    <main id="main" class="centered">
+      <section class="col-upload">
+        <div class="hero-title rise" id="hero">
+          <h1>Screen a fundus image</h1>
+          <p>Upload a retinal photo to check for diabetic retinopathy.</p>
+        </div>
+
+        <div class="rise">
+          <div class="card">
+            <div class="card-head">
+              <h2>Fundus image</h2>
+              <span>Resized to 512 × 512</span>
+            </div>
+
+            <label class="drop" id="drop" for="fileInput">
+              <img id="uploadPreview" class="hidden" alt="Uploaded fundus image" />
+              <div class="drop-hint">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3F6A8F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 16V4"></path>
+                  <path d="M7 9l5-5 5 5"></path>
+                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
+                </svg>
+                <div style="font-size:15px;font-weight:600;color:#1F2D3A">Drop image here</div>
+                <div style="font-size:13px;color:#55697A">or click to browse · JPG or PNG · paste with Ctrl+V</div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" hidden />
+              <button type="button" class="fs-btn hidden" id="uploadFs" title="Fullscreen">Fullscreen</button>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="alreadyProcessed" />
+              Image has already been processed
+            </label>
+
+            <div class="actions">
+              <button type="button" class="btn-primary" id="btnPaste">Paste</button>
+              <button type="button" class="btn-primary" id="btnAnalyse" disabled>Analyze image</button>
+              <button type="button" class="btn-secondary hidden" id="btnReset">New scan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rise hidden" id="processedCard" style="animation-delay:.1s">
+          <div class="card">
+            <div class="card-head">
+              <h2>Processed version</h2>
+              <span id="processedNote">Auto-generated</span>
+            </div>
+            <div class="processed-frame" id="processedFrame">
+              <img id="processedImg" alt="Preprocessed fundus image" />
+              <button type="button" class="fs-btn" id="processedFs">Fullscreen</button>
+            </div>
+            <div style="font-size:13px;color:#55697A;text-align:center">What the Stage 1 model sees</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-results" id="results">
+        <div class="rise" style="animation-delay:.15s">
+          <div class="card result-card">
+            <div>
+              <div class="kicker">Result</div>
+              <div class="headline" id="headline">—</div>
+              <div class="detail" id="detail">—</div>
+            </div>
+            <span class="badge" id="badge">—</span>
+          </div>
+        </div>
+
+        <div class="rise" style="animation-delay:.3s">
+          <div class="card" style="align-items:stretch">
+            <div class="card-head">
+              <h2>Analyzed details</h2>
+              <span>Threshold shown as dark tick</span>
+            </div>
+            <ul class="warn-list hidden" id="warnList"></ul>
+            <div class="gauges" id="gauges"></div>
+          </div>
+        </div>
+
+        <div class="rise" style="animation-delay:.45s">
+          <div class="card" style="align-items:stretch">
+            <h2 style="margin:0;font-size:16px;font-weight:600;align-self:flex-start">Stage 2 · grade probabilities</h2>
+            <div class="grades" id="grades"></div>
+            <div class="placeholder-note hidden" id="stage2Note">
+              Stage 2 grading model is not loaded yet. Drop <code>stage2_grading.pt</code> into <code>webapp/models/</code> when ready.
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          Screening aid only. Not a diagnosis. Results should be reviewed by a qualified eye care professional.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Fullscreen image">
+    <img id="lightboxImg" alt="" />
+  </div>
+
+  <script>
+    const state = {
+      file: null,
+      objectUrl: null,
+      analyzed: false,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const drop = $("drop");
+    const fileInput = $("fileInput");
+    const uploadPreview = $("uploadPreview");
+    const btnAnalyse = $("btnAnalyse");
+    const btnPaste = $("btnPaste");
+    const btnReset = $("btnReset");
+    const results = $("results");
+    const main = $("main");
+    const hero = $("hero");
+
+    function setReady(ready) {
+      btnAnalyse.disabled = !ready;
+      btnAnalyse.classList.toggle("ready", ready);
+    }
+
+    function setImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+      state.file = file;
+      state.objectUrl = URL.createObjectURL(file);
+      state.analyzed = false;
+      uploadPreview.src = state.objectUrl;
+      uploadPreview.classList.remove("hidden");
+      drop.classList.add("has-image");
+      $("uploadFs").classList.remove("hidden");
+      setReady(true);
+      hideResults();
+    }
+
+    function hideResults() {
+      results.classList.remove("show");
+      main.classList.add("centered");
+      hero.classList.remove("hidden");
+      btnReset.classList.add("hidden");
+      $("processedCard").classList.add("hidden");
+    }
+
+    function showResults() {
+      results.classList.add("show");
+      main.classList.remove("centered");
+      hero.classList.add("hidden");
+      btnReset.classList.remove("hidden");
+      $("processedCard").classList.remove("hidden");
+    }
+
+    function gaugeHTML(g) {
+      const L = Math.PI * 80;
+      const dash = `${(L * g.value).toFixed(1)} ${L.toFixed(1)}`;
+      const angle = (-90 + 180 * g.value).toFixed(1);
+      const a = Math.PI * (1 - g.threshold);
+      const tx1 = (100 + 66 * Math.cos(a)).toFixed(1);
+      const ty1 = (100 - 66 * Math.sin(a)).toFixed(1);
+      const tx2 = (100 + 94 * Math.cos(a)).toFixed(1);
+      const ty2 = (100 - 94 * Math.sin(a)).toFixed(1);
+      const pass = g.value >= g.threshold;
+      const verdict = pass ? g.above : g.below;
+      const verdictColor = pass ? "#2B4C69" : "#3E6B5C";
+      return `
+        <div class="gauge">
+          <div class="stage">${g.stage}</div>
+          <div class="label">${g.label}</div>
+          <svg viewBox="0 0 200 122" role="img" aria-label="${g.label} ${g.value.toFixed(2)}">
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#D8E3E3" stroke-width="16" stroke-linecap="round"></path>
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="${g.color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${dash}"></path>
+            <line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#1F2D3A" stroke-width="3.5" stroke-linecap="round"></line>
+            <line x1="100" y1="100" x2="100" y2="34" stroke="#1F2D3A" stroke-width="3" stroke-linecap="round" transform="rotate(${angle} 100 100)"></line>
+            <circle cx="100" cy="100" r="7" fill="#1F2D3A"></circle>
+            <text x="20" y="120" font-size="11" fill="#55697A" text-anchor="middle">0</text>
+            <text x="180" y="120" font-size="11" fill="#55697A" text-anchor="middle">1</text>
+          </svg>
+          <div class="value">${g.value.toFixed(2)}</div>
+          <div class="thr">Threshold ${g.threshold.toFixed(2)}</div>
+          <div class="verdict" style="color:${verdictColor}">${verdict}</div>
+        </div>`;
+    }
+
+    function renderGauges(data) {
+      const qualityThr = 0.40;
+      const gauges = [
+        {
+          stage: "Stage 1",
+          label: "DR probability",
+          value: data.p_dr,
+          threshold: data.threshold,
+          color: "#6B93B8",
+          above: "Above threshold: DR",
+          below: "Below threshold: no DR",
+        },
+        data.stage2_ready && data.has_dr && data.grade_conf != null
+          ? {
+              stage: "Stage 2",
+              label: "Grade confidence",
+              value: data.grade_conf,
+              threshold: 0.60,
+              color: "#7FAE9C",
+              above: "Confident",
+              below: "Low confidence",
+            }
+          : {
+              stage: "Stage 2",
+              label: data.has_dr ? "Grade confidence" : "Clear-eye score",
+              value: data.has_dr ? 0 : (1 - data.p_dr),
+              threshold: data.has_dr ? 0.60 : 0.50,
+              color: "#7FAE9C",
+              above: data.has_dr ? "Awaiting model" : "Likely clear",
+              below: data.has_dr ? "Model not loaded" : "Uncertain",
+            },
+        {
+          stage: "Input",
+          label: "Image quality",
+          value: data.quality,
+          threshold: qualityThr,
+          color: "#8FB5A6",
+          above: "Gradable",
+          below: "Retake image",
+        },
+      ];
+      $("gauges").innerHTML = gauges.map(gaugeHTML).join("");
+    }
+
+    function renderGrades(data) {
+      const gradesEl = $("grades");
+      const note = $("stage2Note");
+      if (data.grades && data.grades.length) {
+        note.classList.add("hidden");
+        const max = Math.max(...data.grades.map((g) => g.prob));
+        gradesEl.innerHTML = data.grades.map((g) => {
+          const pct = Math.round(g.prob * 100);
+          const color = g.prob === max ? "#6B93B8" : "#A9C8BC";
+          return `
+            <div class="grade-row">
+              <div class="name">${g.name.replace(" - ", " · ").replace("Proliferative", "PDR")}</div>
+              <div class="bar"><div class="fill" style="width:${pct}%;background:${color}"></div></div>
+              <div class="pct">${pct}%</div>
+            </div>`;
+        }).join("");
+      } else if (data.has_dr) {
+        gradesEl.innerHTML = "";
+        note.classList.remove("hidden");
+        note.textContent = "Stage 2 grading model is not loaded yet. Add stage2_grading.pt to webapp/models/ when ready.";
+      } else {
+        gradesEl.innerHTML = "";
+        note.classList.remove("hidden");
+        note.textContent = "Stage 2 was not run because no DR was detected.";
+      }
+    }
+
+    async function analyse() {
+      if (!state.file) return;
+      btnAnalyse.disabled = true;
+      btnAnalyse.textContent = "Analyzing…";
+      const form = new FormData();
+      form.append("image", state.file, state.file.name || "fundus.jpg");
+      form.append("already_processed", $("alreadyProcessed").checked ? "true" : "false");
+      try {
+        const res = await fetch("/api/analyse", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Analysis failed");
+
+        $("processedImg").src = data.processed_url;
+        $("processedNote").textContent = data.processed_note;
+        $("headline").textContent = data.headline;
+        $("detail").textContent = data.detail;
+        $("badge").textContent = data.badge;
+        $("badge").classList.toggle("ok", !data.has_dr);
+
+        const warn = $("warnList");
+        if (data.warnings && data.warnings.length) {
+          warn.classList.remove("hidden");
+          warn.innerHTML = data.warnings.map((w) => `<li>${w}</li>`).join("");
+        } else {
+          warn.classList.add("hidden");
+          warn.innerHTML = "";
+        }
+
+        renderGauges(data);
+        renderGrades(data);
+        state.analyzed = true;
+        showResults();
+      } catch (err) {
+        alert(err.message || String(err));
+      } finally {
+        btnAnalyse.textContent = "Analyze image";
+        setReady(!!state.file);
+      }
+    }
+
+    function reset() {
+      if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+      state.file = null;
+      state.objectUrl = null;
+      state.analyzed = false;
+      uploadPreview.removeAttribute("src");
+      uploadPreview.classList.add("hidden");
+      drop.classList.remove("has-image");
+      $("uploadFs").classList.add("hidden");
+      fileInput.value = "";
+      $("alreadyProcessed").checked = false;
+      setReady(false);
+      hideResults();
+    }
+
+    function openLightbox(src) {
+      if (!src) return;
+      $("lightboxImg").src = src;
+      $("lightbox").classList.add("show");
+    }
+
+    async function pasteImage() {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const type = item.types.find((t) => t.startsWith("image/"));
+          if (!type) continue;
+          const blob = await item.getType(type);
+          setImageFile(new File([blob], "paste.png", { type }));
+          return;
+        }
+        alert("No image on the clipboard. Copy an image first, then Paste.");
+      } catch (e) {
+        alert("Clipboard blocked. Copy an image, click the drop zone, then press Ctrl+V — or browse a file.");
+      }
+    }
+
+    // Events
+    fileInput.addEventListener("change", (e) => setImageFile(e.target.files[0]));
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("drag"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("drag");
+      setImageFile(e.dataTransfer.files[0]);
+    });
+    btnAnalyse.addEventListener("click", analyse);
+    btnPaste.addEventListener("click", pasteImage);
+    btnReset.addEventListener("click", reset);
+    document.addEventListener("paste", (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+      if (!item) return;
+      const file = item.getAsFile();
+      if (file) setImageFile(file);
+    });
+    $("uploadFs").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLightbox(uploadPreview.src);
+    });
+    $("processedFs").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLightbox($("processedImg").src);
+    });
+    $("processedFrame").addEventListener("click", () => openLightbox($("processedImg").src));
+    $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("show"));
+
+    // Parallax aurora / stars / grid (from mockup)
+    let raf = 0;
+    function onScroll() {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const sy = window.scrollY || 0;
+        $("layerStars").style.transform = `translate3d(0, ${(sy * 0.7).toFixed(1)}px, 0)`;
+        $("layerAurora").style.transform = `translate3d(0, ${(sy * 0.5).toFixed(1)}px, 0)`;
+        $("layerGrid").style.transform = `translate3d(0, ${(sy * 0.3).toFixed(1)}px, 0)`;
+      });
+    }
+    document.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then((s) => {
+        $("statusLine").textContent =
+          `Stage 1 · ${s.stage1}  ·  Threshold ${s.threshold.toFixed(3)} (${s.threshold_source})  ·  Stage 2 · ${s.stage2}`;
+      })
+      .catch(() => {
+        $("statusLine").textContent = "Could not reach the API.";
+      });
+  </script>
+</body>
+</html>
