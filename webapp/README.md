@@ -3,12 +3,12 @@
 Upload a retinal fundus photo. The app:
 
 1. Checks the image (size, brightness, blur, whether a retina is visible) and shows warnings.
-2. Preprocesses it exactly as in training (02-preprocessing): crop black border, pad to square, resize to 512x512, Ben Graham lighting correction, JPEG quality 95.
+2. Preprocesses it exactly as in training (02-preprocessing): crop black border, pad to square, resize to 512x512, Ben Graham lighting correction, JPEG quality 95 — unless **Image has already been processed** is checked.
 3. Shows the preprocessed image.
-4. **Stage 1:** DR vs no DR, with the probability, using the validation threshold.
-5. **Stage 2:** only if DR is detected, grade 1-4 with a confidence for each grade.
+4. **Stage 1:** DR vs no DR with the validation threshold (real `stage1_binary.pt`).
+5. **Stage 2:** grade 1–4 when `stage2_grading.pt` is present; otherwise a placeholder.
 
-If a model file is missing, that stage shows **No model found**.
+The UI follows the Oculus screening mockup, with the WebGL aurora background from the aurora artifact.
 
 ## Run it
 
@@ -18,20 +18,17 @@ pip install -r requirements.txt
 python server.py
 ```
 
-Then open http://127.0.0.1:7860. The UI matches the Oculus mockup (aurora background, gauges, cards). Stage 1 uses `models/stage1_binary.pt`. Stage 2 appears when `models/stage2_grading.pt` is added.
+Then open http://127.0.0.1:7860.
 
 ## Models
 
-See `models/README.md` for the file names.
+See `models/README.md` for the file names. `.pt` weights are gitignored.
 
-## Testing with dataset images
+## Layout
 
-Images from `processed_bg/` are already preprocessed. Tick
-**Image is already preprocessed** so they are not processed twice.
-
-## Preprocessing
-
-`preprocessing.py` is copied from the 02-preprocessing notebook (version 17):
-same crop thresholds, Ben Graham sigma (size / 30), edge removal (3% erosion,
-background set to black) and JPEG quality 95. If that notebook changes,
-update this file to match.
+| Path | Role |
+|---|---|
+| `server.py` | FastAPI app + Stage 1 analyse API |
+| `static/index.html` | Screening UI |
+| `static/aurora.js` | WebGL aurora background |
+| `models.py` / `preprocessing.py` / `quality.py` | Inference pipeline |
