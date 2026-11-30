@@ -172,16 +172,17 @@
     .drop.has-image {
       aspect-ratio: 16 / 9;
     }
-    .drop img {
-      object-fit: contain;
-      background: rgba(0, 0, 0, 0.35);
-    }
     .drop.drag {
       border-color: rgba(243, 217, 122, 0.7);
       background: rgba(120, 90, 255, 0.12);
     }
     .drop img, .drop .preview-fill {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.35);
     }
     .drop-hint { position: relative; z-index: 1; }
     .drop.has-image .drop-hint { display: none; }
