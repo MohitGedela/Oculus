@@ -10,6 +10,8 @@ import base64
 import io
 from pathlib import Path
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -22,7 +24,19 @@ from quality import check_quality
 
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="Oculus DR Screening")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Warm Stage 1 so the first Analyse click isn't a cold load.
+    model, info, threshold, source = load_stage1()
+    if model is None:
+        print(f"[oculus] Stage 1 not ready: {info}")
+    else:
+        print(f"[oculus] Stage 1 ready: {info} · threshold {threshold:.4f} ({source})")
+    yield
+
+
+app = FastAPI(title="Oculus DR Screening", lifespan=lifespan)
 app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
 
 
