@@ -26,7 +26,6 @@ void main(){
  float blob=smoothstep(.35,.85,cloud)*mask;
  float hue=fbm(uv*.9+w+t*.02);
  vec3 bc=mix(cA,cB,smoothstep(.3,.55,hue)); bc=mix(bc,cC,smoothstep(.55,.75,hue));
- col+=bc*blob*1.1;
  for(int i=0;i<3;i++){
   float fi=float(i);
   float wx=uv.x+.35*fbm(vec2(uv.x*.6+fi*3.,t*.03+fi*7.));
