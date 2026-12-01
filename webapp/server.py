@@ -62,13 +62,13 @@ def index():
 @app.get("/api/status")
 def status():
     _, info1, threshold, source = load_stage1()
-    _, info2 = load_stage2()
+    stage2, info2 = load_stage2()
     return {
         "stage1": info1,
         "threshold": threshold,
         "threshold_source": source,
         "stage2": info2,
-        "stage2_ready": Path(__file__).parent.joinpath("models", "stage2_grading.pt").exists(),
+        "stage2_ready": stage2 is not None,
     }
 
 
