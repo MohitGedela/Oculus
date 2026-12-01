@@ -1,3 +1,9 @@
+---
+title: Oculus
+sdk: docker
+app_port: 7860
+---
+
 # Oculus demo web app
 
 Upload a retinal fundus photo. The app:
