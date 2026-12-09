@@ -58,20 +58,9 @@
 
 ## 🔬 How it works
 
-```mermaid
-flowchart LR
-    A([Upload<br/>fundus photo]) --> B[Quality check<br/>size, light, blur]
-    B --> C[Preprocess<br/>crop, pad, 512 px,<br/>Ben Graham]
-    C --> D{{Stage 1<br/>ResNet-18<br/>DR vs no DR}}
-    D -- below threshold --> E([No DR detected])
-    D -- above threshold --> F{{Stage 2<br/>ResNet-18<br/>grade 1 to 4}}
-    F --> G([Referable DR<br/>with grade])
-
-    style D fill:#0b1f5c,color:#fff,stroke:#0b1f5c
-    style F fill:#0b1f5c,color:#fff,stroke:#0b1f5c
-    style E fill:#e8f6ee,stroke:#2e9e5b
-    style G fill:#fdeceb,stroke:#d9534f
-```
+<p align="center">
+  <img src="assets/pipeline.png" alt="Oculus pipeline: upload, quality check, preprocess, Stage 1, Stage 2" width="440" />
+</p>
 
 | Step | What happens |
 |---|---|
