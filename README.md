@@ -27,10 +27,10 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><h2>0.920</h2>Stage 1 test AUROC</td>
-<td align="center" width="25%"><h2>86.3%</h2>Stage 1 sensitivity<br/><sub>threshold fixed at 90% on validation</sub></td>
-<td align="center" width="25%"><h2>81.5%</h2>Stage 1 specificity</td>
-<td align="center" width="25%"><h2>0.653</h2>Stage 2 grading QWK</td>
+<td align="center" valign="top" width="25%"><h2>0.920</h2><b>Stage 1 AUROC</b><br/><sub>balanced test set</sub></td>
+<td align="center" valign="top" width="25%"><h2>86.3%</h2><b>Stage 1 sensitivity</b><br/><sub>threshold set on validation</sub></td>
+<td align="center" valign="top" width="25%"><h2>81.5%</h2><b>Stage 1 specificity</b><br/><sub>at that same threshold</sub></td>
+<td align="center" valign="top" width="25%"><h2>0.653</h2><b>Stage 2 grading QWK</b><br/><sub>1,584 DR test images</sub></td>
 </tr>
 </table>
 
