@@ -37,7 +37,8 @@ def analyse(image):
     stage1, info1, threshold, _ = load_stage1()
     lines.append("### Stage 1: DR screening")
     if stage1 is None:
-        lines.append(f"**{info1}.** Add `stage1_binary.pt` to `webapp/models/`.")
+        lines.append(f"**{info1}.** Check the published `stage1_binary.pt` "
+                     "in `webapp/models/`.")
         return processed, "\n".join(lines), None
 
     p_dr = predict_dr(stage1, processed)
@@ -58,7 +59,9 @@ def analyse(image):
 
     stage2, info2 = load_stage2()
     if stage2 is None:
-        lines.append(f"**{info2}.** Add `stage2_grading.pt` to `webapp/models/`.")
+        lines.append(f"**{info2}.** Check the published Stage 2 backbone and ensemble "
+                     "head checkpoints. See `webapp/models/README.md` for the "
+                     "required filenames and the optional `stage2_grading.pt` fallback.")
         return processed, "\n".join(lines + ["", f"*{DISCLAIMER}*"]), None
 
     probs = predict_grade(stage2, processed)
