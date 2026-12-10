@@ -286,7 +286,7 @@ Oculus/
 │   ├── preprocessing.py         Ben Graham inference preprocessing
 │   ├── quality.py               Image quality warnings
 │   ├── static/                  UI, aurora shader, logos
-│   └── models/                  Checkpoint guide
+│   └── models/                  Published checkpoints and checkpoint guide
 ├── baseline-cnn-training/       From-scratch CNN, one folder per loss
 ├── transfer-learning/           ResNet-18, ResNet-50 and RETFound notebooks
 ├── stage1-screening/            Final Stage 1 checkpoint and notebook provenance

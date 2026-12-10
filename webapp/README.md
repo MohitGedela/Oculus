@@ -9,11 +9,11 @@ python -m pip install -r webapp/requirements.txt
 python -m webapp.server
 ```
 
-Open <http://127.0.0.1:7860>. The app binds to localhost. Uploaded images are processed by the local server. The UI may request fonts from Google Fonts.
+Open <http://127.0.0.1:7860>. The app binds to localhost. Uploaded images are processed by the local server. The UI uses an animated WebGL aurora and may request fonts from Google Fonts.
 
 The backend uses FastAPI, Uvicorn and python-multipart for HTTP and form uploads, Pillow, OpenCV and NumPy for images, and PyTorch and torchvision for inference. CUDA is used when available, otherwise the app uses CPU. The earlier Gradio entry point is also available with `cd webapp` and `python app.py`.
 
-Install the checkpoints listed in [the model guide](models/README.md). The default Stage 1 threshold is **0.3064**. With all four Stage 2 ensemble files present, the web app uses the three ResNet-18 backbones and the learned head. The best standalone test result in the research write-up belongs to the **control ResNet-18**. The app uses a single forward pass for Stage 1, while the reported Stage 1 experiment used flip test-time augmentation.
+The published checkpoints are included in [the models directory](models/). See the [model guide](models/README.md) for filenames and fallback behavior. The default Stage 1 threshold is **0.3064**. With all four Stage 2 ensemble files present, the web app uses the three ResNet-18 backbones and the learned head. The best standalone test result in the research write-up belongs to the **control ResNet-18**. The app uses a single forward pass for Stage 1, while the reported Stage 1 experiment used flip test-time augmentation.
 
 ## API
 

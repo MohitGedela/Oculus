@@ -1,6 +1,6 @@
 # Model checkpoints
 
-Place trusted checkpoints in this directory with the exact filenames below. The submission cleanup branch started before these artifacts were added. The original checkpoint files are available in the [published Oculus repository](https://github.com/MohitGedela/Oculus/tree/0fa82f1a954171e03db86f89c478a905961874bc/webapp/models). Copy them as-is for the ensemble demo.
+This checkout includes the five published checkpoints for Stage 1 and the Stage 2 ensemble. Keep the checkpoint filenames below so the app finds them at startup.
 
 | Filename | Role |
 |---|---|
