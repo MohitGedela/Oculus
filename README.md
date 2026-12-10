@@ -80,7 +80,7 @@ Stage 1 uses the 6,491-image held-out test split from the balanced dataset varia
 ### Stage 1: DR vs no DR
 
 <p align="center">
-  <img src="assets/stage1-auroc.png" alt="Stage 1 test AUROC by model" width="780" />
+  <img src="stage1-screening/stage1-auroc.png" alt="Stage 1 test AUROC by model" width="780" />
 </p>
 
 <sub>The saved RETFound outputs give 0.8839 for normalized preprocessing and 0.8580 for Ben Graham. The chart's 0.884 marker belongs to the normalized run.</sub>
@@ -110,7 +110,7 @@ Stage 1 uses the 6,491-image held-out test split from the balanced dataset varia
 #### Where the final Stage 1 model misses
 
 <p align="center">
-  <img src="assets/stage1-sensitivity-by-grade.png" alt="Stage 1 sensitivity by DR grade" width="720" />
+  <img src="stage1-screening/stage1-sensitivity-by-grade.png" alt="Stage 1 sensitivity by DR grade" width="720" />
 </p>
 
 |  | Predicted DR | Predicted no DR |
@@ -134,7 +134,7 @@ Grading is harder than detection. The training set is heavily skewed: grade 2 ha
 | 4 | Proliferative | 1,544 |
 
 <p align="center">
-  <img src="assets/stage2-recall.png" alt="Stage 2 recall per grade for three loss variants" width="780" />
+  <img src="stage2-grading/stage2-recall.png" alt="Stage 2 recall per grade for three loss variants" width="780" />
 </p>
 
 | Run | Owner | Accuracy | Macro-F1 | QWK | Macro AUROC |
@@ -289,12 +289,12 @@ Oculus/
 │   └── models/                  Published checkpoints and checkpoint guide
 ├── baseline-cnn-training/       From-scratch CNN, one folder per loss
 ├── transfer-learning/           ResNet-18, ResNet-50 and RETFound notebooks
-├── stage1-screening/            Final Stage 1 checkpoint and notebook provenance
-├── stage2-grading/              Severity grading notebooks and final comparison
+├── stage1-screening/            Stage 1 results charts and notebook provenance
+├── stage2-grading/              Stage 2 notebooks, comparison, and recall chart
 ├── notebooks/                   Data collection and early training
 ├── src/quality_check.py         Superseded quality-check placeholder
 ├── tests/                       Quality, preprocessing and API tests
-├── assets/                      Charts used in this README
+├── assets/                      Shared two-stage pipeline diagram
 ├── REPORT.md                    One-page submission summary
 ├── model.py                     The baseline CNN
 └── DATASET.md, Dataset_Research.md, Preprocessing.md, Tools_and_Technologies.md
