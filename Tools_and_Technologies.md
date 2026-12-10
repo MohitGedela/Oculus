@@ -1,6 +1,6 @@
-# RetinaSense: Tools and Technologies
+# Oculus: Tools and Technologies
 
-Scope: binary classification of referable diabetic retinopathy (grades 2 to 4 vs. 0 to 1), with a baseline CNN.
+These notes cover the initial binary-classification experiments. Oculus Stage 1 detects any diabetic retinopathy (grades 1–4 versus grade 0). See the [project README](README.md) for the final two-stage pipeline.
 
 ## 1. Data acquisition and exploration
 

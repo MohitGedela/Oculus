@@ -1,7 +1,7 @@
 """Preprocessing for the Oculus demo app.
 
-Copied from the team's 02-preprocessing notebook (Kaggle, version 17), so the
-app feeds the models exactly what they saw in training:
+Implements the Ben Graham path from the team's 02-preprocessing notebook
+for inference:
 
 1. crop black borders (pixels > 10, rows/columns need > 1% retina pixels)
 2. pad to square with black

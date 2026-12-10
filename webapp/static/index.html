@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oculus · Screening</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="/assets/logo-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #04050b;
+      color: #eceaf6;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.results-open { overflow: auto; }
+    #aurora {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      display: block; z-index: 0; background: #04050b;
+    }
+    .aurora-veil {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(120% 80% at 50% 110%, rgba(4,5,11,0.85) 0%, rgba(4,5,11,0) 60%);
+    }
+    .shell {
+      position: relative; z-index: 2;
+      height: 100vh; max-height: 100dvh;
+      max-width: 920px; margin: 0 auto;
+      padding: clamp(12px, 2vh, 24px) 20px clamp(12px, 2vh, 28px);
+      display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: clamp(8px, 1.5vh, 16px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex: 0 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      box-shadow: 0 0 18px rgba(140,110,255,0.3);
+    }
+    .brand-name {
+      font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: #fff;
+    }
+    .brand-name span { color: #f3d97a; }
+    .header-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; letter-spacing: 0.08em; color: #8d89b3;
+    }
+    .status-line {
+      flex: 0 0 auto;
+      margin-top: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px; color: #9a97bb; line-height: 1.4;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero {
+      flex: 0 0 auto;
+      text-align: center;
+      padding: clamp(10px, 3vh, 28px) 0 clamp(8px, 2vh, 18px);
+      display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.5vh, 14px);
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5.5vh, 56px);
+      line-height: 1.05; font-weight: 800;
+      letter-spacing: -0.05em; color: #fff;
+      text-shadow: 0 4px 40px rgba(10,6,30,0.7);
+    }
+    .hero p {
+      max-width: 520px;
+      font-size: clamp(13px, 1.8vh, 15px);
+      line-height: 1.45; color: #d4d1ea;
+    }
+    .panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 22px;
+      padding: clamp(14px, 2vh, 22px) clamp(16px, 2vw, 24px);
+      background: linear-gradient(180deg, rgba(26,24,52,0.78), rgba(12,12,28,0.86));
+      border: 1px solid rgba(255,255,255,0.09);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+      display: flex; flex-direction: column;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: clamp(10px, 1.5vh, 16px); flex: 0 0 auto;
+    }
+    .panel-head h2 {
+      font-weight: 700; font-size: 15px; letter-spacing: -0.02em; color: #fff;
+    }
+    .step-label {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; color: #9a97bb;
+    }
+    .dropzone {
+      flex: 1 1 auto; min-height: 0;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(201,184,255,0.28);
+      background: rgba(8,8,20,0.35);
+      padding: clamp(16px, 3vh, 36px) 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: clamp(8px, 1.4vh, 12px);
+      transition: background .25s, border-color .25s;
+    }
+    .dropzone.drag {
+      border-color: rgba(243,217,122,0.7);
+      background: rgba(120,90,255,0.10);
+    }
+    .eye-halo {
+      width: clamp(72px, 12vh, 112px); height: clamp(72px, 12vh, 112px);
+      border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(120,90,255,0.18), rgba(120,90,255,0) 70%);
+    }
+    .eye-core {
+      width: 75%; height: 75%; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 40%, #2a2350, #14122a);
+      border: 1px solid rgba(201,184,255,0.3);
+      box-shadow: 0 0 30px rgba(110,140,255,0.25);
+      overflow: hidden;
+    }
+    .eye-core img { width: 100%; height: 100%; object-fit: cover; }
+    .drop-title {
+      font-weight: 700; font-size: clamp(16px, 2.4vh, 20px);
+      letter-spacing: -0.03em; color: #fff;
+    }
+    .drop-sub { font-size: clamp(12px, 1.7vh, 14px); color: #b4b1cf; max-width: 360px; }
+    .btn-choose {
+      margin-top: 4px; display: inline-flex; align-items: center; gap: 10px;
+      padding: 11px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 700; font-size: 14px; color: #17122e;
+      background: linear-gradient(100deg, #e6dcff, #cfe0ff 55%, #f6e7a8);
+      box-shadow: 0 8px 30px rgba(170,150,255,0.35);
+    }
+    .btn-choose:hover { transform: translateY(-1px); }
+    .fmt-note {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; color: #8784a8;
+    }
+    .review {
+      display: none; flex: 1 1 auto; min-height: 0;
+      grid-template-columns: minmax(0,1fr) minmax(200px,280px);
+      gap: 16px; align-items: stretch;
+    }
+    .review.show { display: grid; }
+    @media (max-width: 720px) {
+      .review.show { grid-template-columns: 1fr; }
+      .hero h1 { font-size: clamp(24px, 7vw, 36px); }
+    }
+    .preview-frame {
+      border-radius: 16px; overflow: hidden; background: #07070f;
+      border: 1px solid rgba(255,255,255,0.08);
+      display: grid; place-items: center; min-height: 0; position: relative;
+    }
+    .preview-frame img {
+      max-width: 100%; max-height: 100%; width: auto; height: auto;
+      object-fit: contain; display: block;
+    }
+    .fs-btn {
+      position: absolute; right: 10px; bottom: 10px;
+      height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(14,27,42,0.72); color: #F2F7F8;
+      font: 500 12px "Plus Jakarta Sans", sans-serif;
+    }
+    .review-side {
+      display: flex; flex-direction: column; gap: 10px; padding: 4px 0; min-height: 0;
+    }
+    .ready-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px; letter-spacing: 0.12em; color: #f3d97a;
+    }
+    .file-name {
+      font-weight: 700; font-size: 16px; color: #fff; word-break: break-all;
+    }
+    .file-meta { font-size: 13px; color: #a9a6c4; }
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: #d4d1ea; cursor: pointer;
+    }
+    input[type=checkbox] { accent-color: #c9b8ff; width: 15px; height: 15px; }
+    .btn-continue {
+      padding: 12px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-family: inherit; font-weight: 700; font-size: 14px; color: #17122e;
+      background: linear-gradient(100deg, #e6dcff, #cfe0ff 55%, #f6e7a8);
+    }
+    .btn-continue:disabled { opacity: 0.65; cursor: wait; }
+    .side-actions { display: flex; gap: 8px; }
+    .btn-side {
+      flex: 1; padding: 9px; border-radius: 10px; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 13px;
+    }
+    .btn-replace {
+      color: #e4dcff; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-remove {
+      color: #b4b1cf; background: transparent;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .privacy {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: clamp(8px, 1.5vh, 14px);
+      font-size: 11px; color: #9a97bb; text-align: center;
+    }
+    .results {
+      display: none; position: relative; z-index: 2;
+      max-width: 980px; margin: 0 auto; padding: 20px;
+      flex-direction: column; gap: 16px;
+    }
+    .results.show { display: flex; }
+    .intro-only.hidden { display: none !important; }
+    .result-card {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; border-radius: 18px; padding: 18px 20px;
+      background: linear-gradient(180deg, rgba(26,24,52,0.78), rgba(12,12,28,0.86));
+      border: 1px solid rgba(255,255,255,0.09);
+      backdrop-filter: blur(18px);
+    }
+    .kicker {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #9a97bb;
+    }
+    .headline {
+      font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: #fff; margin-top: 4px;
+    }
+    .detail { font-size: 14px; color: #b4b1cf; margin-top: 4px; }
+    .badge {
+      background: rgba(155,140,255,0.18); color: #E4DCFF;
+      border: 1px solid rgba(201,184,255,0.28);
+      font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    }
+    .badge.ok {
+      background: rgba(127,174,156,0.18); color: #C8F0DF;
+      border-color: rgba(127,174,156,0.35);
+    }
+    .panel-block {
+      border-radius: 18px; padding: 18px 20px;
+      background: linear-gradient(180deg, rgba(26,24,52,0.78), rgba(12,12,28,0.86));
+      border: 1px solid rgba(255,255,255,0.09);
+      backdrop-filter: blur(18px);
+    }
+    .processed-row {
+      display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: center;
+    }
+    @media (max-width: 640px) { .processed-row { grid-template-columns: 1fr; } }
+    .processed-thumb {
+      width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
+      background: #07070f; border: 1px solid rgba(255,255,255,0.08); cursor: zoom-in;
+    }
+    .processed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gauges {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+    }
+    .gauge {
+      background: rgba(8,8,22,0.45); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 14px 12px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .gauge .stage {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+      text-transform: uppercase; color: #9a97bb;
+    }
+    .gauge .label { font-size: 14px; font-weight: 600; text-align: center; color: #fff; }
+    .gauge svg { width: 100%; max-width: 190px; }
+    .gauge .value { font-size: 24px; font-weight: 700; color: #fff; }
+    .gauge .thr { font-size: 12px; color: #9a97bb; }
+    .gauge .verdict { font-size: 12px; font-weight: 600; }
+    .grades { display: flex; flex-direction: column; gap: 12px; }
+    .grade-row { display: flex; align-items: center; gap: 12px; color: #E4DCFF; }
+    .grade-row .name { width: 140px; font-size: 13px; flex-shrink: 0; }
+    .grade-row .bar {
+      flex: 1; height: 10px; background: rgba(255,255,255,0.10);
+      border-radius: 999px; overflow: hidden;
+    }
+    .grade-row .fill { height: 100%; border-radius: 999px; }
+    .grade-row .pct { width: 40px; text-align: right; font-size: 13px; font-weight: 600; color: #fff; }
+    .note {
+      font-size: 13px; color: #b4b1cf;
+      background: rgba(8,8,22,0.45); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 12px 14px; line-height: 1.45;
+    }
+    .warn-list { margin: 0 0 10px; padding-left: 1.1rem; font-size: 13px; color: #F3D26A; }
+    .disclaimer { font-size: 12px; color: #9a97bb; line-height: 1.5; }
+    .new-scan {
+      align-self: flex-start; margin-top: 4px;
+      padding: 10px 14px; border-radius: 10px; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 13px;
+      color: #e4dcff; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(4,12,22,0.88); align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.show { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 920px); max-height: 90vh; border-radius: 12px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="aurora" aria-hidden="true"></canvas>
+  <div class="aurora-veil" aria-hidden="true"></div>
+
+  <div class="shell intro-only" id="intro">
+    <header>
+      <div class="brand">
+        <img class="brand-logo" src="/assets/logo.png" width="34" height="34" alt="Oculus logo" />
+        <div class="brand-name">oculus<span>.</span></div>
+      </div>
+      <div class="header-tag">RETINAL SCREENING</div>
+    </header>
+
+    <div class="status-line" id="statusLine">Checking Stage 1 model…</div>
+
+    <section class="hero">
+      <h1>A closer look starts here.</h1>
+      <p>Select a clear retinal fundus photo. You can review the image before taking any further steps.</p>
+    </section>
+
+    <section class="panel" id="uploadPanel">
+      <div class="panel-head">
+        <h2>Your eye image</h2>
+        <div class="step-label" id="stepLabel">01 / Select image</div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <div class="eye-halo">
+          <div class="eye-core">
+            <img src="/assets/logo.png" alt="" />
+          </div>
+        </div>
+        <div class="drop-title">Bring your image into focus</div>
+        <div class="drop-sub">Drag and drop your image here, or choose one from your device.</div>
+        <button type="button" class="btn-choose" id="btnChoose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"></path>
+          </svg>
+          Choose an image
+        </button>
+        <div class="fmt-note">JPG, PNG, or WebP · Up to 20 MB · Paste with Ctrl+V</div>
+      </div>
+
+      <div class="review" id="review">
+        <div class="preview-frame">
+          <img id="previewImg" alt="Selected eye image" />
+          <button type="button" class="fs-btn" id="previewFs">Fullscreen</button>
+        </div>
+        <div class="review-side">
+          <div class="ready-tag">READY FOR REVIEW</div>
+          <div class="file-name" id="fileName">—</div>
+          <div class="file-meta" id="fileMeta">—</div>
+          <label class="check-row">
+            <input type="checkbox" id="alreadyProcessed" />
+            Image has already been processed
+          </label>
+          <div style="flex:1"></div>
+          <button type="button" class="btn-continue" id="btnContinue">Analyze image</button>
+          <div class="side-actions">
+            <button type="button" class="btn-side btn-replace" id="btnReplace">Replace</button>
+            <button type="button" class="btn-side btn-remove" id="btnRemove">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+    </section>
+
+    <div class="privacy">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"></path>
+        <path d="M9 12l2 2 4-4"></path>
+      </svg>
+      Analysis runs locally on this machine with the Stage 1 model.
+    </div>
+  </div>
+
+  <section class="results" id="results">
+    <div class="result-card">
+      <div>
+        <div class="kicker">Result</div>
+        <div class="headline" id="headline">—</div>
+        <div class="detail" id="detail">—</div>
+      </div>
+      <span class="badge" id="badge">—</span>
+    </div>
+
+    <div class="panel-block">
+      <div class="panel-head">
+        <h2>Processed view · Stage 1 input</h2>
+        <div class="step-label" id="processedNote">Auto-generated</div>
+      </div>
+      <div class="processed-row">
+        <div class="processed-thumb" id="processedThumb">
+          <img id="processedImg" alt="Preprocessed fundus image" />
+        </div>
+        <div>
+          <ul class="warn-list hidden" id="warnList"></ul>
+          <div class="gauges" id="gauges"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-block">
+      <div class="panel-head"><h2>Stage 2 · grade probabilities</h2></div>
+      <div class="grades" id="grades"></div>
+      <div class="note hidden" id="stage2Note"></div>
+    </div>
+
+    <button type="button" class="new-scan" id="btnNewScan">New scan</button>
+    <div class="disclaimer">
+      Research prototype. Results are for research use only.
+    </div>
+  </section>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Fullscreen image">
+    <img id="lightboxImg" alt="" />
+  </div>
+
+  <script src="/assets/aurora.js"></script>
+  <script>
+    const state = { file: null, url: null };
+    const $ = (id) => document.getElementById(id);
+    const dropzone = $("dropzone");
+    const review = $("review");
+    const fileInput = $("fileInput");
+
+    function fmtSize(bytes) { return (bytes / 1048576).toFixed(2) + " MB"; }
+
+    function showIntro() {
+      document.body.classList.remove("results-open");
+      $("intro").classList.remove("hidden");
+      $("results").classList.remove("show");
+    }
+
+    function setIdle() {
+      dropzone.classList.remove("hidden");
+      review.classList.remove("show");
+      $("stepLabel").textContent = "01 / Select image";
+      showIntro();
+    }
+
+    function setReview() {
+      dropzone.classList.add("hidden");
+      review.classList.add("show");
+      $("stepLabel").textContent = "02 / Review image";
+      showIntro();
+    }
+
+    function clearFile() {
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.file = null; state.url = null; fileInput.value = "";
+      $("alreadyProcessed").checked = false;
+      setIdle();
+    }
+
+    function setFile(file) {
+      if (!file) return;
+      if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+        alert("Please use a JPG, PNG, or WebP image."); return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        alert("Image must be 20 MB or smaller."); return;
+      }
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.file = file;
+      state.url = URL.createObjectURL(file);
+      $("previewImg").src = state.url;
+      $("fileName").textContent = file.name || "pasted-image.png";
+      $("fileMeta").textContent =
+        (file.type.split("/")[1] || "image").toUpperCase() + " · " + fmtSize(file.size);
+      setReview();
+    }
+
+    function openLightbox(src) {
+      if (!src) return;
+      $("lightboxImg").src = src;
+      $("lightbox").classList.add("show");
+    }
+
+    function gaugeHTML(g) {
+      const L = Math.PI * 80;
+      const dash = `${(L * g.value).toFixed(1)} ${L.toFixed(1)}`;
+      const angle = (-90 + 180 * g.value).toFixed(1);
+      const a = Math.PI * (1 - g.threshold);
+      const tx1 = (100 + 66 * Math.cos(a)).toFixed(1);
+      const ty1 = (100 - 66 * Math.sin(a)).toFixed(1);
+      const tx2 = (100 + 94 * Math.cos(a)).toFixed(1);
+      const ty2 = (100 - 94 * Math.sin(a)).toFixed(1);
+      const pass = g.value >= g.threshold;
+      const verdict = pass ? g.above : g.below;
+      const verdictColor = pass ? "#E4DCFF" : "#C8F0DF";
+      return `<div class="gauge">
+        <div class="stage">${g.stage}</div>
+        <div class="label">${g.label}</div>
+        <svg viewBox="0 0 200 122" role="img" aria-label="${g.label} ${g.value.toFixed(2)}">
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="16" stroke-linecap="round"></path>
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="${g.color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${dash}"></path>
+          <line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#F2F0FF" stroke-width="3.5" stroke-linecap="round"></line>
+          <line x1="100" y1="100" x2="100" y2="34" stroke="#F2F0FF" stroke-width="3" stroke-linecap="round" transform="rotate(${angle} 100 100)"></line>
+          <circle cx="100" cy="100" r="7" fill="#F2F0FF"></circle>
+          <text x="20" y="120" font-size="11" fill="#B4B0D4" text-anchor="middle">0</text>
+          <text x="180" y="120" font-size="11" fill="#B4B0D4" text-anchor="middle">1</text>
+        </svg>
+        <div class="value">${g.value.toFixed(2)}</div>
+        <div class="thr">Threshold ${g.threshold.toFixed(2)}</div>
+        <div class="verdict" style="color:${verdictColor}">${verdict}</div>
+      </div>`;
+    }
+
+    function renderGauges(data) {
+      const gauges = [
+        { stage: "Stage 1", label: "DR model score", value: data.p_dr, threshold: data.threshold, color: "#9B8CFF", above: "Threshold met: DR flagged", below: "Below threshold: no DR" },
+        data.stage2_ready && data.has_dr && data.grade_conf != null
+          ? { stage: "Stage 2", label: "Grade confidence", value: data.grade_conf, threshold: 0.60, color: "#7FD0C0", above: "Confident", below: "Low confidence" }
+          : null,
+        { stage: "Input", label: "Heuristic image quality score", value: data.quality, threshold: 0.40, color: "#F3D26A", above: "At or above display cutoff", below: "Below display cutoff" },
+      ];
+      $("gauges").innerHTML = gauges.filter(Boolean).map(gaugeHTML).join("");
+    }
+
+    function renderGrades(data) {
+      const gradesEl = $("grades");
+      const note = $("stage2Note");
+      if (data.grades && data.grades.length) {
+        note.classList.add("hidden");
+        const max = Math.max(...data.grades.map((g) => g.prob));
+        gradesEl.innerHTML = data.grades.map((g) => {
+          const pct = Math.round(g.prob * 100);
+          const color = g.prob === max ? "#9B8CFF" : "rgba(201,184,255,0.45)";
+          return `<div class="grade-row">
+            <div class="name">${g.name.replace(" - ", " · ").replace("Proliferative", "PDR")}</div>
+            <div class="bar"><div class="fill" style="width:${pct}%;background:${color}"></div></div>
+            <div class="pct">${pct}%</div>
+          </div>`;
+        }).join("");
+      } else if (data.has_dr) {
+        gradesEl.innerHTML = "";
+        note.classList.remove("hidden");
+        note.textContent = "Stage 2 grading is unavailable. Check the model files listed in the web app README.";
+      } else {
+        gradesEl.innerHTML = "";
+        note.classList.remove("hidden");
+        note.textContent = "Stage 2 was skipped because the Stage 1 score was below the DR threshold.";
+      }
+    }
+
+    async function analyse() {
+      if (!state.file) return;
+      const btn = $("btnContinue");
+      btn.disabled = true;
+      btn.textContent = "Analyzing…";
+      $("stepLabel").textContent = "03 / Analyzing";
+      const form = new FormData();
+      form.append("image", state.file, state.file.name || "fundus.jpg");
+      form.append("already_processed", $("alreadyProcessed").checked ? "true" : "false");
+      try {
+        const res = await fetch("/api/analyse", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Analysis failed");
+        $("processedImg").src = data.processed_url;
+        $("processedNote").textContent = data.processed_note;
+        $("headline").textContent = data.headline;
+        $("detail").textContent = data.detail;
+        $("badge").textContent = data.badge;
+        $("badge").classList.toggle("ok", !data.has_dr);
+        const warn = $("warnList");
+        if (data.warnings && data.warnings.length) {
+          warn.classList.remove("hidden");
+          warn.innerHTML = data.warnings.map((w) => `<li>${w}</li>`).join("");
+        } else {
+          warn.classList.add("hidden");
+          warn.innerHTML = "";
+        }
+        renderGauges(data);
+        renderGrades(data);
+        $("intro").classList.add("hidden");
+        document.body.classList.add("results-open");
+        $("results").classList.add("show");
+        window.scrollTo(0, 0);
+      } catch (err) {
+        alert(err.message || String(err));
+        $("stepLabel").textContent = "02 / Review image";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze image";
+      }
+    }
+
+    $("btnChoose").addEventListener("click", () => fileInput.click());
+    $("btnReplace").addEventListener("click", () => fileInput.click());
+    $("btnRemove").addEventListener("click", clearFile);
+    $("btnContinue").addEventListener("click", analyse);
+    $("btnNewScan").addEventListener("click", clearFile);
+    fileInput.addEventListener("change", (e) => { setFile(e.target.files[0]); e.target.value = ""; });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault(); dropzone.classList.remove("drag"); setFile(e.dataTransfer.files[0]);
+    });
+    document.addEventListener("paste", (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+      if (item) { const f = item.getAsFile(); if (f) setFile(f); }
+    });
+    $("previewFs").addEventListener("click", () => openLightbox($("previewImg").src));
+    $("processedThumb").addEventListener("click", () => openLightbox($("processedImg").src));
+    $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("show"));
+
+    fetch("/api/status").then((r) => r.json()).then((s) => {
+      const ok = s.stage1 && !String(s.stage1).toLowerCase().includes("no model");
+      $("statusLine").textContent =
+        (ok ? "Stage 1 ready · " : "Stage 1 missing · ") +
+        `${s.stage1} · threshold ${Number(s.threshold).toFixed(3)} · Stage 2 · ${s.stage2}`;
+      if (!ok) { $("btnContinue").disabled = true; $("btnContinue").textContent = "Stage 1 model missing"; }
+    }).catch(() => {
+      $("statusLine").textContent = "Could not reach the API. Is python server.py running?";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local datasets and generated images
+/data/
+/datasets/
+dr_unified_v2/
+processed/
+processed_bg/
+manifest_v2.csv
+DR_all.csv
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
