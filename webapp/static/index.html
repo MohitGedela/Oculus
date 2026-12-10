@@ -328,7 +328,7 @@
 
     <section class="hero">
       <h1>A closer look starts here.</h1>
-      <p>Select a clear picture of your eye or retina. You can review the image before taking any further steps.</p>
+      <p>Select a clear retinal fundus photo. You can review the image before taking any further steps.</p>
     </section>
 
     <section class="panel" id="uploadPanel">
@@ -422,7 +422,7 @@
 
     <button type="button" class="new-scan" id="btnNewScan">New scan</button>
     <div class="disclaimer">
-      Screening aid only. Not a diagnosis. Results should be reviewed by a qualified eye care professional.
+      Research prototype. Results are for research use only.
     </div>
   </section>
 
@@ -523,13 +523,13 @@
 
     function renderGauges(data) {
       const gauges = [
-        { stage: "Stage 1", label: "DR probability", value: data.p_dr, threshold: data.threshold, color: "#9B8CFF", above: "Above threshold: DR", below: "Below threshold: no DR" },
+        { stage: "Stage 1", label: "DR model score", value: data.p_dr, threshold: data.threshold, color: "#9B8CFF", above: "Threshold met: DR flagged", below: "Below threshold: no DR" },
         data.stage2_ready && data.has_dr && data.grade_conf != null
           ? { stage: "Stage 2", label: "Grade confidence", value: data.grade_conf, threshold: 0.60, color: "#7FD0C0", above: "Confident", below: "Low confidence" }
-          : { stage: "Stage 2", label: data.has_dr ? "Grade confidence" : "Clear-eye score", value: data.has_dr ? 0 : (1 - data.p_dr), threshold: data.has_dr ? 0.60 : 0.50, color: "#7FD0C0", above: data.has_dr ? "Awaiting model" : "Likely clear", below: data.has_dr ? "Model not loaded" : "Uncertain" },
-        { stage: "Input", label: "Image quality", value: data.quality, threshold: 0.40, color: "#F3D26A", above: "Gradable", below: "Retake image" },
+          : null,
+        { stage: "Input", label: "Heuristic image quality score", value: data.quality, threshold: 0.40, color: "#F3D26A", above: "At or above display cutoff", below: "Below display cutoff" },
       ];
-      $("gauges").innerHTML = gauges.map(gaugeHTML).join("");
+      $("gauges").innerHTML = gauges.filter(Boolean).map(gaugeHTML).join("");
     }
 
     function renderGrades(data) {
@@ -550,11 +550,11 @@
       } else if (data.has_dr) {
         gradesEl.innerHTML = "";
         note.classList.remove("hidden");
-        note.textContent = "Stage 2 grading model is not loaded yet. Add stage2_grading.pt to webapp/models/ when ready.";
+        note.textContent = "Stage 2 grading is unavailable. Check the model files listed in the web app README.";
       } else {
         gradesEl.innerHTML = "";
         note.classList.remove("hidden");
-        note.textContent = "Stage 2 was not run because no DR was detected.";
+        note.textContent = "Stage 2 was skipped because the Stage 1 score was below the DR threshold.";
       }
     }
 

@@ -1,6 +1,6 @@
-"""Oculus screening web app — FastAPI backend + mockup UI.
+"""Oculus screening research demo with a FastAPI backend.
 
-Run:  python server.py
+Run:  python -m webapp.server
 Then open http://127.0.0.1:7860
 """
 
@@ -8,19 +8,24 @@ from __future__ import annotations
 
 import base64
 import io
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-from contextlib import asynccontextmanager
-
+import numpy as np
+import uvicorn
 from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
-import uvicorn
 
-from models import load_stage1, load_stage2, predict_dr, predict_grade, GRADE_NAMES
-from preprocessing import preprocess
-from quality import check_quality
+if __package__:
+    from .models import GRADE_NAMES, load_stage1, load_stage2, predict_dr, predict_grade
+    from .preprocessing import IMG_SIZE, looks_preprocessed, preprocess
+    from .quality import check_quality
+else:
+    from models import GRADE_NAMES, load_stage1, load_stage2, predict_dr, predict_grade
+    from preprocessing import IMG_SIZE, looks_preprocessed, preprocess
+    from quality import check_quality
 
 STATIC = Path(__file__).parent / "static"
 
@@ -88,11 +93,13 @@ async def analyse(
     skip_preprocess = str(already_processed).lower() in {"1", "true", "yes", "on"}
 
     if skip_preprocess:
-        processed = pil.resize((512, 512), Image.Resampling.LANCZOS)
+        processed = pil.resize((IMG_SIZE, IMG_SIZE), Image.Resampling.LANCZOS)
         processed_note = "Preprocessing skipped"
     else:
-        processed = preprocess(pil)
-        processed_note = "Ben Graham · circular crop"
+        detected_preprocessed = looks_preprocessed(np.asarray(pil))
+        processed = preprocess(pil, already_processed=detected_preprocessed)
+        processed_note = ("Image appears preprocessed" if detected_preprocessed
+                          else "Ben Graham · border crop and edge mask")
 
     stage1, info1, threshold, _ = load_stage1()
     if stage1 is None:
@@ -129,29 +136,26 @@ async def analyse(
             }
             for g in (1, 2, 3, 4)
         ]
-    elif not has_dr:
-        grade_conf = None
-    # else: stage2 missing — UI shows placeholder
 
     if has_dr:
         if best_name:
-            headline = f"DR detected · {best_name}"
-            detail = f"Model score {p_dr:.1%} (threshold {threshold:.1%}). Refer for specialist review."
-            badge = "Referable"
+            headline = f"DR flagged · {best_name}"
+            detail = f"Model score {p_dr:.1%} (threshold {threshold:.1%})."
+            badge = "DR-positive"
         else:
-            headline = "DR detected"
+            headline = "DR flagged"
             detail = (
-                f"Probability of DR {p_dr:.1%} (threshold {threshold:.1%}). "
+                f"DR score {p_dr:.1%} (threshold {threshold:.1%}). "
                 "Stage 2 grading model not loaded yet."
             )
-            badge = "Referable"
+            badge = "DR-positive"
     else:
         headline = "No DR detected"
         detail = (
-            f"DR probability {p_dr:.1%} is below the decision threshold "
+            f"DR score {p_dr:.1%} is below the decision threshold "
             f"({threshold:.1%})."
         )
-        badge = "Not referable"
+        badge = "Below DR threshold"
 
     return {
         "warnings": warnings,
@@ -175,4 +179,4 @@ async def analyse(
 
 
 if __name__ == "__main__":
-    uvicorn.run("server:app", host="127.0.0.1", port=7860, reload=False)
+    uvicorn.run(app, host="127.0.0.1", port=7860, reload=False)

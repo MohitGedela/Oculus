@@ -2,7 +2,7 @@
 
 Put the model files in webapp/models/:
   stage1_binary.pt        Stage 1: DR vs no DR (1 output)
-  stage1_threshold.json   optional, {"threshold": 0.2713} chosen on validation
+  stage1_threshold.json   optional, {"threshold": 0.3064} chosen on validation
   stage2_grading.pt       Stage 2: grade 1-4 (4 outputs), single model
 
 Stage 2 can instead use the three-model ensemble. If ALL of these exist,
@@ -82,7 +82,7 @@ def _load(path, expected_outputs):
 
 def load_stage1():
     model, info = _load(STAGE1_FILE, expected_outputs=1)
-    threshold, source = DEFAULT_THRESHOLD, "default 0.5 (no stage1_threshold.json)"
+    threshold, source = DEFAULT_THRESHOLD, f"default {DEFAULT_THRESHOLD:.4f} (no stage1_threshold.json)"
     if STAGE1_THRESHOLD_FILE.exists():
         threshold = float(json.loads(STAGE1_THRESHOLD_FILE.read_text())["threshold"])
         source = "from stage1_threshold.json"
@@ -172,7 +172,7 @@ def _load_stage2_uncached():
     ensemble_files = ENSEMBLE_BACKBONES + [ENSEMBLE_HEAD_FILE]
     if all(p.exists() for p in ensemble_files):
         try:
-            return _load_ensemble(), "3-model ensemble (control + sampler + nithya)"
+            return _load_ensemble(), "3-model ensemble (control + sampler + weighted CE)"
         except Exception as error:
             return None, f"Could not load the Stage 2 ensemble: {error}"
     present = [p.name for p in ensemble_files if p.exists()]

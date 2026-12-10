@@ -1,34 +1,39 @@
-# Oculus demo web app
+# Oculus local research demo
 
-Upload a retinal fundus photo. The app:
+The FastAPI app accepts a retinal fundus photo, displays image-quality warnings and the preprocessed image, and runs the two-stage model. Stage 1 scores **any DR** (grade 0 versus grades 1–4). Stage 2 assigns one of grades 1–4 only when the Stage 1 score meets the threshold. With both stages available, the pipeline has five possible outcomes, including No DR. Oculus is a research prototype without clinical validation.
 
-1. Checks the image (size, brightness, blur, whether a retina is visible) and shows warnings.
-2. Preprocesses it exactly as in training (02-preprocessing): crop black border, pad to square, resize to 512x512, Ben Graham lighting correction, JPEG quality 95 — unless **Image has already been processed** is checked.
-3. Shows the preprocessed image.
-4. **Stage 1:** DR vs no DR with the validation threshold (real `stage1_binary.pt`).
-5. **Stage 2:** grade 1–4 when `stage2_grading.pt` is present; otherwise a placeholder.
-
-The UI follows the Oculus screening mockup, with the WebGL aurora background from the aurora artifact.
-
-## Run it
+## Run from the repository root
 
 ```bash
-cd webapp
-pip install -r requirements.txt
-python server.py
+python -m pip install -r webapp/requirements.txt
+python -m webapp.server
 ```
 
-Then open http://127.0.0.1:7860.
+Open <http://127.0.0.1:7860>. The app binds to localhost. Uploaded images are processed by the local server. The UI uses an animated WebGL aurora and may request fonts from Google Fonts.
 
-## Models
+The backend uses FastAPI, Uvicorn and python-multipart for HTTP and form uploads, Pillow, OpenCV and NumPy for images, and PyTorch and torchvision for inference. CUDA is used when available, otherwise the app uses CPU. The earlier Gradio entry point is also available with `cd webapp` and `python app.py`.
 
-See `models/README.md` for the file names. `.pt` weights are gitignored.
+The published checkpoints are included in [the models directory](models/). See the [model guide](models/README.md) for filenames and fallback behavior. The default Stage 1 threshold is **0.3064**. With all four Stage 2 ensemble files present, the web app uses the three ResNet-18 backbones and the learned head. The best standalone test result in the research write-up belongs to the **control ResNet-18**. The app uses a single forward pass for Stage 1, while the reported Stage 1 experiment used flip test-time augmentation.
 
-## Layout
+## API
 
-| Path | Role |
+| Route | Behavior |
 |---|---|
-| `server.py` | FastAPI app + Stage 1 analyse API |
-| `static/index.html` | Screening UI |
-| `static/aurora.js` | WebGL aurora background |
-| `models.py` / `preprocessing.py` / `quality.py` | Inference pipeline |
+| `GET /` | Demo interface. |
+| `GET /assets/…` | Static UI assets. |
+| `GET /api/status` | Stage 1 and Stage 2 load status, Stage 1 threshold and its source, and Stage 2 readiness. |
+| `POST /api/analyse` | Multipart upload with required `image` and optional `already_processed` (defaults to `false`). Returns warnings, a heuristic quality score, a preprocessed preview, and model outputs when available. Returns HTTP 400 for unreadable images and HTTP 503 if Stage 1 is unavailable. |
+| `GET /docs`, `GET /redoc`, `GET /openapi.json` | FastAPI API documentation and OpenAPI schema. |
+
+The **heuristic image quality score** starts at 0.92 and deducts 0.18 per warning, with a floor of 0.25. The display cutoff has no effect on inference. The score has no clinical or probabilistic calibration.
+
+For images from `processed_bg/`, select **Image has already been processed** to skip further preprocessing apart from resizing. Otherwise the app uses a color and brightness heuristic to detect already-processed inputs. See [Preprocessing.md](../Preprocessing.md) for the full workflow.
+
+## Tests
+
+From the repository root:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```

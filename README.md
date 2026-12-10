@@ -6,7 +6,7 @@
 
 ### Two-stage diabetic retinopathy screening from retinal fundus photos
 
-**Stage 1** flags referable DR. **Stage 2** grades its severity. A clinician always makes the call.
+**Stage 1** flags any DR (grades 1–4 versus grade 0). **Stage 2** grades DR-positive images. The full pipeline can produce five outcomes, including No DR.
 
 <br/>
 
@@ -34,9 +34,9 @@
 </tr>
 </table>
 
-> **Why this exists.** Diabetic retinopathy (DR) is a leading cause of preventable blindness and often has no early symptoms. In Ontario, only **57.3%** of newly diagnosed diabetics were screened within two years, and rural areas have far fewer ophthalmologists. Oculus is a first-pass screen that flags eyes for specialist review. It supports clinicians and does not replace them.
+> **Why this exists.** Diabetic retinopathy (DR) can progress without early symptoms. Access to screening and specialist care varies across communities. Oculus explores automated review of fundus photos as a research prototype without clinical validation.
 
-**Sensitivity comes first.** A missed DR case is the costliest error, while a false alarm is only an extra referral. So every model's decision threshold is chosen on validation data to reach 90% sensitivity, and we report the specificity we pay for it.
+**Sensitivity comes first in Stage 1.** The binary decision threshold was selected on validation data to target 90% sensitivity. Sensitivity and specificity were then measured on held-out data.
 
 <br/>
 
@@ -62,18 +62,20 @@
   <img src="assets/pipeline.png" alt="Oculus pipeline: upload, quality check, preprocess, Stage 1, Stage 2" width="440" />
 </p>
 
+<sub>In the original diagram, “Referable DR” denotes any DR flagged by Stage 1, including grade 1. The grading box represents the four-grade task, which the FastAPI demo runs with the ensemble when all its files are present.</sub>
+
 | Step | What happens |
 |---|---|
 | **Quality check** | Warns about small, very dark, overexposed or blurry images, or images with little retina in them. It only warns. The image is still analysed. |
 | **Preprocessing** | Crop the black border, pad to a square, resize to 512x512, apply Ben Graham lighting correction (`4 x image - 4 x Gaussian blur + 128`), and remove the bright edge ring. |
-| **Stage 1** | A ResNet-18 with one output. If its DR probability is at or above the validation-chosen threshold (**0.306**), the eye is flagged as referable. |
-| **Stage 2** | Only for flagged eyes. A ResNet-18 with four outputs gives probabilities for grades 1 (mild), 2 (moderate), 3 (severe) and 4 (proliferative). |
+| **Stage 1** | A ResNet-18 with one output. If its DR score meets the default validation-selected threshold (**0.3064**), the app flags the image as DR-positive. |
+| **Stage 2** | Only for flagged eyes. A four-output grader gives scores for grades 1 (mild), 2 (moderate), 3 (severe) and 4 (proliferative). |
 
 <br/>
 
 ## 📈 Results
 
-All numbers are on the **test set, used once**, with the threshold frozen from validation. Stage 1 uses the balanced split (6,491 test images). Stage 2 uses the 1,584 DR images in that test set.
+Stage 1 uses the 6,491-image held-out test split from the balanced dataset variant. The standalone Stage 2 comparison uses the 1,584 DR-positive test images. The ensemble metrics are a separate Stage 2 evaluation. These stage-level metrics do not measure the end-to-end pipeline.
 
 ### Stage 1: DR vs no DR
 
@@ -81,10 +83,13 @@ All numbers are on the **test set, used once**, with the threshold frozen from v
   <img src="assets/stage1-auroc.png" alt="Stage 1 test AUROC by model" width="780" />
 </p>
 
+<sub>The saved RETFound outputs give 0.8839 for normalized preprocessing and 0.8580 for Ben Graham. The chart's 0.884 marker belongs to the normalized run.</sub>
+
 | Model | Preprocessing | Test AUROC | Sensitivity | Specificity | Notes |
 |---|---|---:|---:|---:|---|
 | **Final ResNet-18** | Ben Graham, 512 px | **0.920** | 0.863 | **0.815** | Augmentation, flip TTA, AdamW 1e-4, threshold 0.306 |
-| RETFound | Ben Graham | 0.884 | | | Stopped at epoch 6 (about 2 h per epoch) |
+| RETFound | Normalized | 0.8839 | | | [Saved notebook output](transfer-learning/retfound/retfound-training_Normal.ipynb) |
+| RETFound | Ben Graham | 0.8580 | | | [Saved notebook output](transfer-learning/retfound/retfound-training_BG.ipynb) |
 | ResNet-50 | Ben Graham | 0.883 | 0.866 | 0.647 | Val AUROC 0.904, best epoch 2 |
 | ResNet-18 | Ben Graham | 0.882 | 0.872 | 0.666 | First ResNet-18 run |
 | Baseline CNN | Ben Graham | 0.879 | 0.881 | 0.605 | From scratch, plain BCE, best epoch 27 |
@@ -96,10 +101,9 @@ All numbers are on the **test set, used once**, with the threshold frozen from v
 
 **What the table says**
 
-- **Lighting correction is the biggest single lever.** Ben Graham added about **+0.070 AUROC** to the baseline CNN (0.809 to 0.879) and +0.010 to ResNet-50.
-- **Bigger or pretrained backbones barely help on their own.** Once preprocessing is fixed, ResNet-18, ResNet-50 and RETFound all land between 0.882 and 0.884.
+- **Ben Graham results varied by backbone.** AUROC rose by 0.070 for the baseline CNN and 0.010 for ResNet-50, while the RETFound Ben Graham run scored below its normalized counterpart.
 - **The jump to 0.920 came with a new training recipe on the same architecture**: 512 px input, augmentation (flips, rotation, zoom, brightness), a plateau scheduler, and flip test-time augmentation. We did not ablate which part mattered most.
-- **Specificity is the cost of safety.** Early baselines caught 88% of DR but only 39% of healthy eyes. The final model keeps 86% sensitivity at 81.5% specificity.
+- The final model achieved 86.3% test sensitivity and 81.5% specificity at the validation-selected threshold.
 
 <br/>
 
@@ -114,7 +118,7 @@ All numbers are on the **test set, used once**, with the threshold frozen from v
 | **Actually DR** | 1,367 (TP) | 217 (FN) |
 | **Actually healthy** | 907 (FP) | 4,000 (TN) |
 
-Precision is 0.601. Nearly all of the missed cases are **grade 1 (mild)** images, where the signs are tiny. Grades 3 and 4 are caught almost every time.
+Precision is 0.601. The reported grade breakdown shows the lowest sensitivity for **grade 1 (mild)**.
 
 <br/>
 
@@ -135,13 +139,16 @@ Grading is harder than detection. The training set is heavily skewed: grade 2 ha
 
 | Run | Owner | Accuracy | Macro-F1 | QWK | Macro AUROC |
 |---|---|---:|---:|---:|---:|
-| **Plain CE (control)** | Lohit | **0.734** | **0.633** | **0.653** | **0.859** |
+| **Standalone control ResNet-18** | Lohit | **0.7342** | **0.6331** | **0.6531** | **0.8589** |
 | Weighted sampler | Manasvi | 0.696 | 0.579 | 0.601 | 0.829 |
 | Weighted CE (5-class) | Nithya | 0.547 | 0.520 | 0.526 | n/a |
+| Three-model embedding ensemble | Team | 0.7304 | 0.6024 | 0.6410 | 0.8488 |
 
-**Takeaway:** the simple control beat both imbalance fixes. Weighting and oversampling rare grades did not pay off here. The 5-class weighted CE run also called 24% of DR images "No DR", while the control never does.
+The [standalone comparison notebook](stage2-grading/stage2-final-comparison.ipynb) evaluates the three standalone runs on the same DR-positive images. Weighted CE kept a fifth output for No DR and assigned it to about 24% of those images, so its task differs from the four-class runs.
 
-**Final Stage 2 model (control):** ResNet-18 with 4 outputs, ImageNet weights, cross-entropy with label smoothing 0.05, AdamW at 3e-4 with StepLR (x0.3 every 3 epochs), imbalanced data with plain shuffling and flips, 512 px Ben Graham input, best validation macro-F1 at epoch 7. Per-grade recall: **G1 0.54, G2 0.84, G3 0.36, G4 0.69**. Most errors are neighbours: grade 3 is most often called grade 2.
+The web app's three-model ensemble uses the control, sampler and weighted-CE embeddings. Its reported held-out grading metrics were lower than the standalone control's across all four metrics. The experiment did not isolate a cause for the difference.
+
+**Best standalone Stage 2 model (control):** ResNet-18 with 4 outputs, ImageNet weights, cross-entropy with label smoothing 0.05, AdamW at 3e-4 with StepLR (x0.3 every 3 epochs), imbalanced data with plain shuffling and flips, 512 px Ben Graham input, best validation macro-F1 at epoch 7. Per-grade recall: **G1 0.54, G2 0.84, G3 0.355, G4 0.69**. Most errors are neighbours: grade 3 is most often called grade 2.
 
 <br/>
 
@@ -150,17 +157,13 @@ Grading is harder than detection. The training set is heavily skewed: grade 2 ha
 A web app that runs the whole pipeline on an uploaded photo, with an animated aurora background and confidence meters.
 
 ```bash
-cd webapp
-pip install -r requirements.txt
-python server.py
+python -m pip install -r webapp/requirements.txt
+python -m webapp.server
 ```
 
-Then open **http://127.0.0.1:7860**.
+Open **http://127.0.0.1:7860**. The server processes uploads locally. See the [web app guide](webapp/README.md) for API details and the [model guide](webapp/models/README.md) for checkpoint files and fallback behavior. Select **Image has already been processed** for inputs from `processed_bg/`.
 
-- **Local only.** We tried to deploy it, but the five model files are about 45 MB each (roughly 175 MB together), which was too much storage for free hosting. So there is no live link, and everything runs on your machine. Images are not sent anywhere.
-- Tick **"Image has already been processed"** to skip preprocessing for images that already went through our pipeline.
-- Trained weights live in [`webapp/models/`](webapp/models) (Stage 1 plus the Stage 2 models). If a file is missing the app says "No model found" for that stage.
-- The Stage 2 panel loads the three Stage 2 ResNet-18 models (control, sampler, weighted CE) as an ensemble with a small head when all of their files are present. The Stage 2 numbers reported above are for the single control model.
+The Stage 1 demo runs a single forward pass. The reported Stage 1 test experiment used flip test-time augmentation. When all ensemble files are present, the demo uses the three Stage 2 backbones and learned head.
 
 <br/>
 
@@ -173,7 +176,7 @@ Images come from **APTOS 2019** and **EyePACS**. One shared notebook preprocesse
 | Normalized | `processed` | Crop the black border, pad to square, resize to 512x512, JPEG quality 95. |
 | Ben Graham | `processed_bg` | The same, plus Ben Graham lighting correction and removal of the bright edge ring. |
 
-A `manifest_v2.csv` lists each image's source, patient `group_id`, severity `grade`, binary `label` and split. Both eyes of a patient stay in the same split, and **no `group_id` appears in two splits**.
+A `manifest_v2.csv` lists each image's source, patient `group_id`, severity `grade`, binary `label` and split. The data notebook checks that no constructed `group_id` appears across splits. EyePACS uses patient filename stems, and APTOS uses image identifiers as a proxy. Cross-source duplicates and unmatched patient identifiers remain possible. See [DATASET.md](DATASET.md) for access and split details.
 
 <details>
 <summary><b>Balanced dataset</b> (used for the transfer-learning runs and Stage 1)</summary>
@@ -182,7 +185,7 @@ A `manifest_v2.csv` lists each image's source, patient `group_id`, severity `gra
 
 Train was balanced by removing healthy images. Val and test keep the natural class mix on purpose.
 
-| Split | Images | Healthy | Referable | % referable |
+| Split | Images | Grade 0 | Any DR | % any DR |
 |---|---:|---:|---:|---:|
 | Train | 30,287 | 15,126 | 15,161 | 50.1 |
 | Val | 6,483 | 4,892 | 1,591 | 24.5 |
@@ -195,16 +198,16 @@ Train was balanced by removing healthy images. Val and test keep the natural cla
 
 <br/>
 
-The original distribution, kept for the class-imbalance experiments (used by Stage 2). Train has 62,195 images (24.4% referable), val 13,326 and test 13,318. Its val and test sets are about twice the size of the balanced ones, so comparing across the two datasets changes more than one thing at once.
+The original distribution, kept for the class-imbalance experiments in the binary task. Train has 62,195 images (24.4% any DR), val 13,326 and test 13,318. Its val and test sets are about twice the size of the balanced ones, so comparing across the two datasets changes more than one thing at once.
 
 </details>
 
 <details>
-<summary><b>Label definition caveat</b></summary>
+<summary><b>Label definition</b></summary>
 
 <br/>
 
-`label` is 0 or 1, but it does not simply mean grade 2 to 4. The balanced test set's 1,584 referable images include 348 grade 1 images. That is why we report sensitivity by `grade`.
+The data collection notebook sets `label = int(grade >= 1)`. The balanced test set's 1,584 DR-positive images include 348 grade 1 images. The Stage 2 control keeps the natural mix of grades 1–4 after filtering for DR-positive images.
 
 </details>
 
@@ -212,16 +215,10 @@ The original distribution, kept for the class-imbalance experiments (used by Sta
 
 ## 📏 Evaluation protocol
 
-Every run follows the same rules so results can be compared.
-
-1. **Splits** come from the manifest. Validation drives early stopping and the threshold. Test is used **once**, at the end.
-2. **Early stopping** keeps the best checkpoint by validation AUROC and stops after 5 epochs without improvement. The epoch cap is only a safety limit.
-3. **Threshold:** score all validation images, scan cutoffs from 0.000 to 1.000 in steps of 0.001, take the highest cutoff whose validation sensitivity is at least 0.90, and freeze it in a JSON file.
-4. **Test, run once:** apply the frozen threshold and report sensitivity, specificity, precision, F1, AUROC, PR-AUC and the confusion matrix.
-5. **Confidence intervals:** 1,000 bootstrap resamples that resample whole patient groups, 95% percentile intervals.
-6. **Breakdowns** by source (EyePACS vs APTOS) and sensitivity by severity grade.
-7. **Graphs:** training curves, validation and test ROC, precision-recall, confusion matrix, performance by source and grade, confidence intervals, and a false-negative gallery.
-8. **Settings:** fixed image size, ImageNet mean and std normalization, seed 42.
+1. **Splits:** Use the manifest's patient-group assignments and reserve the test set for reporting.
+2. **Stage 1:** Select the decision threshold on validation data to target 90% sensitivity, then hold it fixed for the test evaluation. Training and early-stopping settings vary by run.
+3. **Stage 2:** Select the standalone control checkpoint by validation macro-F1. Evaluate grading on labeled DR-positive test images and report accuracy, macro-F1, QWK, macro AUROC when available, and per-grade recall.
+4. **End-to-end evaluation:** The pipeline can produce five outcomes. A full test would include grade 0 images and count missed Stage 1 cases in the final grading results. The reported stage-level results do not cover that evaluation.
 
 <br/>
 
@@ -270,7 +267,7 @@ ImageNet vs retina-specific pretraining (RETFound) is the question this answers.
 <br/>
 
 - **Low specificity.** An early baseline reached 88% sensitivity but only 39% specificity.
-- **Uneven lighting.** Ben Graham correction gave the single largest gain.
+- **Uneven lighting.** Ben Graham correction improved several baseline results.
 - **GPU limits.** RETFound took about 2 hours per epoch and was stopped at epoch 6.
 - **Deployment storage.** The demo app's model files were too large to host, so it stays local-only.
 - **Fast overfitting.** ResNet-18 on normalized images peaked at epoch 4 and then got worse.
@@ -286,18 +283,19 @@ Oculus/
 ├── webapp/                      Local demo app (FastAPI + WebGL UI)
 │   ├── server.py                API and static hosting
 │   ├── models.py                Loads Stage 1, Stage 2 and the ensemble
-│   ├── preprocessing.py         Same preprocessing as training
+│   ├── preprocessing.py         Ben Graham inference preprocessing
 │   ├── quality.py               Image quality warnings
 │   ├── static/                  UI, aurora shader, logos
-│   └── models/                  Trained weights
+│   └── models/                  Published checkpoints and checkpoint guide
 ├── baseline-cnn-training/       From-scratch CNN, one folder per loss
 ├── transfer-learning/           ResNet-18, ResNet-50 and RETFound notebooks
-├── stage1-screening/            DR vs no DR (final model weights ship in webapp/models)
+├── stage1-screening/            Final Stage 1 checkpoint and notebook provenance
 ├── stage2-grading/              Severity grading notebooks and final comparison
 ├── notebooks/                   Data collection and early training
-├── src/quality_check.py         Image quality check
-├── tests/                       Tests for the quality check
+├── src/quality_check.py         Superseded quality-check placeholder
+├── tests/                       Quality, preprocessing and API tests
 ├── assets/                      Charts used in this README
+├── REPORT.md                    One-page submission summary
 ├── model.py                     The baseline CNN
 └── DATASET.md, Dataset_Research.md, Preprocessing.md, Tools_and_Technologies.md
 ```
@@ -322,7 +320,7 @@ Mentors: **Soheil** and **Vamsi**.
 
 - [x] Collect and inspect the datasets
 - [x] Preprocess the images (normalized and Ben Graham)
-- [x] Build balanced and imbalanced splits with no patient overlap
+- [x] Build balanced and imbalanced splits with distinct manifest group IDs
 - [x] Baseline CNN with each loss function
 - [x] Transfer learning with ResNet-18, ResNet-50 and RETFound
 - [x] **Stage 1** final model: ResNet-18, 0.920 AUROC
@@ -330,8 +328,9 @@ Mentors: **Soheil** and **Vamsi**.
 - [x] Local demo web app
 - [ ] Record the remaining baseline rows (weighted BCE, label smoothing)
 - [ ] Sanity checks: overfit a few images, shuffled-label control, majority-class dummy, green-channel logistic regression
-- [ ] Benchmark the Stage 2 ensemble used by the demo app
-- [ ] Write up findings, limitations and future work
+- [x] Benchmark the Stage 2 ensemble on held-out DR-positive data
+- [ ] Evaluate the five-outcome pipeline end to end on independent data
+- [x] Summarize findings, limitations and future work in [REPORT.md](REPORT.md)
 
 <br/>
 

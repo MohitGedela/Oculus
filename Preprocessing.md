@@ -1,7 +1,21 @@
+# Retinal image preprocessing
 
-# Retinal Image Preprocessing Research
+## Implemented workflow
 
-## 1. Goal
+The [preprocessing notebook](https://github.com/MohitGedela/Oculus/blob/73a949293055c9a027dc515e515805f6565fa3cf/02-preprocessing.ipynb) prepares images selected from EyePACS and APTOS. The local app implements its Ben Graham path in [webapp/preprocessing.py](webapp/preprocessing.py).
+
+1. Convert to RGB. Use grayscale pixels above 10 to identify the retinal area. Crop to rows and columns with more than 1% foreground pixels, retaining the original image if either cropped dimension would fall below 30% of the original.
+2. Center the crop in a square with black padding. Resize to 512 × 512 with OpenCV area interpolation.
+3. For `processed_bg`, compute `4 × image − 4 × GaussianBlur(image) + 128` with sigma equal to image size divided by 30. Zero pixels outside the retinal mask after eroding it with a kernel sized to about 3% of the image width. The `processed` variant skips this correction.
+4. Encode at JPEG quality 95. The app uses an in-memory encode/decode round trip. The model loader scales RGB to [0, 1] and applies ImageNet channel normalization.
+
+The FastAPI app can skip the correction on explicit request or when its color and brightness heuristic detects an already-processed image. The app's image quality checks generate warnings separately from model preprocessing.
+
+## Initial research plan
+
+The following notes describe the team's proposed investigation of the combined Kaggle collection. They predate the final source filtering and pipeline above.
+
+### Original goal
 
 Our goal is to prepare retinal fundus images from EyePACS, APTOS, and Messidor for training our diabetic retinopathy classification model.
 
@@ -9,13 +23,13 @@ Since the images come from different datasets, they may vary in size, lighting, 
 
 Before deciding what preprocessing to apply, we should check what has already been done to the images.
 
-## 2. Existing Dataset Investigation
+### Existing Dataset Investigation
 
 The combined Kaggle dataset contains images from EyePACS, APTOS, and Messidor. It is reported to contain RGB JPEG images resized to 600 × 600 pixels, with augmented images also included.
 
 These details should be confirmed against the downloaded files before we make changes.
 
-### What to Check
+#### What to Check
 
 For each dataset, we should look at:
 
@@ -29,7 +43,7 @@ For each dataset, we should look at:
 - **Labels:** Does every image have the correct diabetic retinopathy label?
 
 
-### Initial Findings
+#### Initial Findings
 
 The combined Kaggle dataset is reported to contain images from EyePACS, APTOS, and Messidor that have already been resized to 600 × 600 pixels and converted to RGB JPEG format. The collection also reportedly includes augmented images, and an APTOS Gaussian-filtered version is listed.
 
@@ -49,9 +63,9 @@ These are reported properties of the combined dataset, not yet independently ver
 
 The original dataset properties may differ from those of the combined Kaggle version. We should inspect the downloaded files and their directory structure to confirm these details before implementing additional preprocessing.
 
-## 3. Proposed Preprocessing Steps
+### Proposed Preprocessing Steps
 
-### Step 1: Inspect and Validate the Existing Dataset
+#### Step 1: Inspect and Validate the Existing Dataset
 
 Before applying new transformations:
 
@@ -63,7 +77,7 @@ Before applying new transformations:
 
 **Why:** The combined dataset has reportedly already undergone some preprocessing. Checking what is available first helps us avoid repeating transformations unnecessarily.
 
-### Step 2: Load and Validate Images
+#### Step 2: Load and Validate Images
 
 - Check that each image can be opened and contains valid pixel data.
 - Convert images to RGB only when required.
@@ -72,7 +86,7 @@ Before applying new transformations:
 
 **Why:** This prevents invalid images from causing errors during training and helps ensure that labels remain correctly associated with their images.
 
-### Step 3: Crop Black Borders
+#### Step 3: Crop Black Borders
 
 - Inspect images for unnecessary black borders around the retinal field.
 - Crop borders only when they are present and can be identified reliably.
@@ -81,7 +95,7 @@ Before applying new transformations:
 
 **Why:** Removing unnecessary background can help the model focus on the retina, but aggressive cropping could remove useful information.
 
-### Step 4: Make Images Square and Resize if Necessary
+#### Step 4: Make Images Square and Resize if Necessary
 
 The combined dataset is reported to contain images that are already 600 × 600 pixels.
 
@@ -92,7 +106,7 @@ The combined dataset is reported to contain images that are already 600 × 600 p
 
 **Why:** Images need consistent dimensions for model input, but unnecessary resizing can reduce detail.
 
-### Step 5: Evaluate Ben Graham Preprocessing
+#### Step 5: Evaluate Ben Graham Preprocessing
 
 Ben Graham preprocessing uses Gaussian filtering to estimate background illumination and adjust the image.
 
@@ -105,7 +119,7 @@ The combined dataset reportedly includes a Gaussian-filtered APTOS version. Howe
 
 **Why:** We should avoid applying the same type of correction twice without a reason. Additional preprocessing should be retained only if it provides a benefit.
 
-### Step 6: Normalize Pixel Values
+#### Step 6: Normalize Pixel Values
 
 Check the selected model's input requirements before normalizing images.
 
@@ -115,7 +129,7 @@ Check the selected model's input requirements before normalizing images.
 
 **Recommendation:** Apply the normalization expected by the selected model. The reported RGB JPEG format does not tell us whether pixel normalization has already been applied during dataset preparation or training.
 
-## 4. Recommended Processing Order
+### Recommended Processing Order
 
 1. Inspect the dataset structure and existing preprocessing.
 2. Load each image and validate its contents.
@@ -128,7 +142,7 @@ Check the selected model's input requirements before normalizing images.
 
 Ben Graham preprocessing should be evaluated separately. If the dataset already contains filtered versions, compare those with the original images before applying another correction.
 
-## 5. Visual Inspection
+### Visual Inspection
 
 Inspect at least 20 images from each source dataset before and after preprocessing.
 
@@ -145,7 +159,7 @@ Check for:
 
 **Why:** Automated tests can check dimensions and pixel values, but visual inspection helps identify problems that those tests might miss.
 
-## 6. Data Integrity
+### Data Integrity
 
 - Preserve image identifiers and labels throughout preprocessing.
 - Check for duplicate images and existing augmented copies.
@@ -157,7 +171,7 @@ Check for:
 
 **Why:** Related images appearing across training, validation, and test sets can make model performance look better than it really is. Since augmentation is reportedly already present in the combined dataset, checking for this is particularly important.
 
-## 8. Final Recommendations
+### Original recommendations
 
 Start by inspecting the downloaded dataset rather than assuming all images need to be processed from scratch.
 
