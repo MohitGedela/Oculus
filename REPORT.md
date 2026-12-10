@@ -1,31 +1,25 @@
-# Oculus: A Two-Stage Deep Learning Pipeline for Diabetic Retinopathy Detection and Severity Grading
+# Oculus: Diabetic Retinopathy Detection and Severity Grading
 
 **Team Vector | RBC Borealis – Let's SOLVE It | December 10, 2026**
 
 ### Project Overview
-
-Diabetic retinopathy (DR) is a complication of diabetes that can progressively damage vision, often without noticeable symptoms in its early stages. Although regular retinal screening can help identify the condition, access to specialized care remains a challenge. Our project, **Oculus**, explores how deep learning can support retinal image screening through a two-stage pipeline that first detects the presence of DR and then estimates its severity.
+Diabetic retinopathy (DR) is a complication of diabetes that can cause vision loss if left undetected. Because early stages may not present noticeable symptoms, regular retinal screening is important. Our project, **Oculus**, investigates how deep learning can assist retinal screening through a two-stage pipeline that detects DR and estimates its severity from fundus photographs.
 
 ### Methodology
+We used retinal images from the EyePACS and APTOS 2019 datasets, applying image normalization and Ben Graham illumination correction. Patient-group-aware splits were used to reduce data leakage.
 
-We developed Oculus using retinal fundus images from the EyePACS and APTOS 2019 datasets. Images underwent preprocessing, including black-border cropping, resizing, and Ben Graham illumination correction. We maintained separate training, validation, and test splits using available patient-group identifiers to reduce data leakage.
+**Stage 1 – DR Detection:** We developed a binary classifier to distinguish healthy images (grade 0) from DR-positive images (grades 1–4). We compared baseline CNNs trained with different loss functions and transfer-learning models, including ResNet-18, ResNet-50, and RETFound.
 
-**Stage 1: Binary Classification.** The first stage distinguishes healthy retinal images (grade 0) from images showing any level of DR (grades 1–4). We initially trained a baseline CNN using several loss functions, including binary cross-entropy, focal loss, weighted BCE, label smoothing, and pairwise AUC loss. We then explored transfer learning using ResNet-18, ResNet-50, and RETFound, comparing preprocessing techniques and training configurations.
+**Stage 2 – Severity Grading:** We trained ResNet-18 models to classify DR-positive images into mild, moderate, severe, and proliferative categories. To address class imbalance, we compared standard cross-entropy, weighted sampling, weighted cross-entropy, and an embedding-based ensemble.
 
-**Stage 2: Severity Grading.** Images identified as DR-positive are passed to a second model that classifies disease severity into four categories: mild, moderate, severe, and proliferative DR. To investigate the effects of class imbalance, we compared a standard cross-entropy control model, weighted sampling, and weighted cross-entropy. We also evaluated an ensemble combining features from the three models.
+### Results
+Our final Stage 1 ResNet-18 achieved **0.920 AUROC, 86.3% sensitivity, and 81.5% specificity** on the held-out test set.
 
-### Key Results
+For Stage 2, the strongest standalone model achieved **73.42% accuracy, 0.6331 macro-F1, and 0.6531 quadratic weighted kappa (QWK)** across 1,584 DR-positive test images. The ensemble achieved a slightly lower QWK of 0.6410, demonstrating that increased model complexity did not necessarily improve performance.
 
-Our final Stage 1 ResNet-18 achieved a **test AUROC of 0.920, sensitivity of 86.3%, and specificity of 81.5%**, using a threshold selected on validation data. The model performed better at detecting more advanced DR than mild cases, highlighting the difficulty of recognizing subtle early-stage abnormalities.
+### Challenges and Future Work
+Key challenges included class imbalance, inconsistent image quality, computational limitations, and difficulty detecting subtle disease features. Mild DR was particularly challenging in Stage 1, while severe DR recall remained limited in Stage 2.
 
-For Stage 2, the strongest standalone ResNet-18 achieved **73.42% accuracy, 0.6331 macro-F1, and 0.6531 quadratic weighted kappa (QWK)** on 1,584 DR-positive test images. Severe DR remained particularly challenging, with recall of approximately 35.5%. The three-model ensemble achieved a QWK of 0.6410, slightly below the standalone control, demonstrating that combining models does not necessarily improve performance.
+We also developed a **local web application** that accepts retinal images, checks image quality, and displays model predictions as a proof of concept. Oculus is a research prototype, not a clinically validated diagnostic system. Future work includes external validation, improving minority-grade detection, and evaluating the complete two-stage pipeline.
 
-### Challenges, Limitations, and Future Work
-
-Our primary challenges included class imbalance, variation in image quality and illumination, computational constraints, and difficulty distinguishing neighbouring severity grades. Although the models demonstrated promising performance, our evaluation was conducted at the individual stage level rather than across the complete pipeline. Patient identification limitations also leave some possibility of undetected data leakage.
-
-As a proof of concept, we developed a local web application that accepts retinal images, performs image-quality checks, and displays predictions from the two-stage system. Oculus remains a research prototype and has not undergone clinical validation.
-
-Future work will focus on independent dataset validation, improving detection of mild and severe DR, assessing end-to-end performance, and investigating model calibration and generalizability.
-
-**Project Repository:** https://github.com/MohitGedela/Oculus
+**GitHub:** https://github.com/MohitGedela/Oculus
